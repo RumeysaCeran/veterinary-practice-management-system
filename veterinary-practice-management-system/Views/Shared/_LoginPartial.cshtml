@@ -1,0 +1,36 @@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<ul class="navbar-nav align-items-sm-center">
+@if (SignInManager.IsSignedIn(User))
+{
+    var currentUser = await UserManager.GetUserAsync(User);
+    var displayName = currentUser?.FullName ?? User.Identity?.Name ?? "Hesabım";
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle text-dark fw-medium" href="#" id="userMenuDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            @displayName
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenuDropdown">
+            <li>
+                <a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="Profile">Profilim</a>
+            </li>
+            <li><hr class="dropdown-divider" /></li>
+            <li>
+                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="px-2">
+                    <button type="submit" class="dropdown-item text-danger rounded">Çıkış Yap</button>
+                </form>
+            </li>
+        </ul>
+    </li>
+}
+else
+{
+    <li class="nav-item">
+        <a class="nav-link text-dark" asp-area="" asp-controller="Account" asp-action="Register">Üye Ol</a>
+    </li>
+    <li class="nav-item ms-sm-2">
+        <a class="btn btn-outline-primary btn-sm" asp-area="" asp-controller="Account" asp-action="Login">Giriş Yap</a>
+    </li>
+}
+</ul>

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinaryPracticeManagementSystem.Data;
 using VeterinaryPracticeManagementSystem.Models;
+using VeterinaryPracticeManagementSystem.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -61,6 +62,9 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 // Add services to the container.
+builder.Services.AddScoped<IClinicService, ClinicService>();
+builder.Services.AddScoped<IServiceTypeService, ServiceTypeService>();
+builder.Services.AddScoped<ISpecialtyService, SpecialtyService>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();

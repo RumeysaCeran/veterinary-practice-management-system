@@ -1,0 +1,22 @@
+@model AdminHomeViewModel
+@{
+    ViewData["Title"] = "Yönetim Paneli";
+}
+
+<h1 class="page-title">Yönetim Paneli</h1>
+<p class="text-muted">Sistemde kayıtlı tanımların özeti.</p>
+
+<table class="table record-table">
+    <thead>
+        <tr>
+            <th scope="col">Tanım</th>
+            <th scope="col" class="text-end">Kayıt sayısı</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr><td>Klinik</td><td class="text-end">@Model.ClinicCount</td></tr>
+        <tr><td>Veteriner hekim</td><td class="text-end">@Model.VeterinarianCount</td></tr>
+        <tr><td>Hizmet</td><td class="text-end">@Model.ServiceTypeCount</td></tr>
+        <tr><td>Uzmanlık alanı</td><td class="text-end">@Model.SpecialtyCount</td></tr>
+    </tbody>
+</table>

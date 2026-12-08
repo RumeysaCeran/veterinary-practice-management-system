@@ -23,7 +23,7 @@ public class ServiceType
     [Display(Name = "Süre (dk)")]
     public int DurationMinutes { get; set; }
 
-    [Range(typeof(decimal), "0", "100000", ErrorMessage = "{0} {1} ile {2} arasında olmalıdır.")]
+    [Range(typeof(decimal), "0", "100000", ParseLimitsInInvariantCulture = true, ErrorMessage = "{0} {1} ile {2} arasında olmalıdır.")]
     [DataType(DataType.Currency)]
     [Display(Name = "Ücret (₺)")]
     public decimal Price { get; set; }

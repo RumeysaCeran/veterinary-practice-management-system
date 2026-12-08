@@ -1,8 +1,143 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@using System.Globalization
+@model HomeIndexViewModel
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var dayNames = CultureInfo.CurrentCulture.DateTimeFormat;
+    var isSignedIn = User.Identity?.IsAuthenticated == true;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="hero row align-items-center g-4 g-lg-5">
+    <div class="col-lg-6">
+        <h1 class="hero-title">Dostunuzun aşısı, muayenesi ve randevusu tek karnede</h1>
+        <p class="hero-text">
+            Evcil hayvanlarınızı kaydedin, aşı tarihlerini takip edin ve hekiminizin
+            uygun saatine randevu alın.
+        </p>
+        @if (!isSignedIn)
+        {
+            <a class="btn btn-primary btn-lg" asp-controller="Account" asp-action="Register">Üye Ol</a>
+            <a class="btn btn-link btn-lg" asp-controller="Account" asp-action="Login">Giriş Yap</a>
+        }
+        else if (User.IsInRole(RoleNames.Admin))
+        {
+            <a class="btn btn-primary btn-lg" asp-area="Admin" asp-controller="Home" asp-action="Index">Yönetim Paneli</a>
+        }
+    </div>
+    <div class="col-lg-6">
+        <figure class="vaccine-card">
+            <div class="vaccine-card-cover">
+                <span class="vaccine-card-name">Pamuk</span>
+                <span>Kedi, British Shorthair</span>
+            </div>
+            <table class="vaccine-card-table">
+                <thead>
+                    <tr><th scope="col">Aşı</th><th scope="col">Yapıldı</th><th scope="col">Sonraki doz</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Karma</td>
+                        <td>@Model.Today.AddMonths(-11).ToString("dd.MM.yyyy")</td>
+                        <td><span class="due-soon">@Model.Today.AddMonths(1).ToString("dd.MM.yyyy")</span></td>
+                    </tr>
+                    <tr>
+                        <td>Kuduz</td>
+                        <td>@Model.Today.AddMonths(-6).ToString("dd.MM.yyyy")</td>
+                        <td>@Model.Today.AddMonths(6).ToString("dd.MM.yyyy")</td>
+                    </tr>
+                </tbody>
+            </table>
+            <figcaption>Örnek aşı karnesi</figcaption>
+        </figure>
+    </div>
+</section>
+
+@if (Model.Clinics.Count == 0)
+{
+    <p class="alert alert-info">Şu anda hizmet veren bir klinik tanımlı değil.</p>
+}
+
+@foreach (var clinic in Model.Clinics)
+{
+    var services = clinic.ServiceTypes.Where(s => s.IsActive).OrderBy(s => s.Name).ToList();
+    var vets = clinic.Veterinarians.Where(v => v.IsActive).OrderBy(v => v.FirstName).ToList();
+    // Hafta pazartesiden başlasın: Pazar (0) sona alınır.
+    var hours = clinic.WorkingHours.OrderBy(h => ((int)h.DayOfWeek + 6) % 7).ToList();
+
+    <section class="clinic-section" aria-labelledby="klinik-@clinic.Id">
+        <h2 id="klinik-@clinic.Id" class="section-title">@clinic.Name</h2>
+        <p class="clinic-intro">@clinic.Description</p>
+
+        <div class="row gy-5 gx-lg-5">
+            <div class="col-lg-7">
+                <h3 class="h5">Hizmetler ve ücretler</h3>
+                @if (services.Count == 0)
+                {
+                    <p class="text-muted">Bu klinik için henüz hizmet tanımlanmadı.</p>
+                }
+                else
+                {
+                    <table class="table record-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Hizmet</th>
+                                <th scope="col" class="text-end">Süre</th>
+                                <th scope="col" class="text-end">Ücret</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var service in services)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@service.Name</strong>
+                                        <div class="small text-muted">@service.Description</div>
+                                    </td>
+                                    <td class="text-end text-nowrap">@service.DurationMinutes dk</td>
+                                    <td class="text-end text-nowrap">@service.Price.ToString("N2") ₺</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+
+            <div class="col-lg-5">
+                <h3 class="h5">Çalışma saatleri</h3>
+                <table class="table record-table">
+                    <tbody>
+                        @foreach (var hour in hours)
+                        {
+                            var isToday = hour.DayOfWeek == Model.Today.DayOfWeek;
+                            <tr class="@(isToday ? "is-today" : null)">
+                                <th scope="row">@dayNames.GetDayName(hour.DayOfWeek)@(isToday ? " (bugün)" : "")</th>
+                                <td class="text-end">
+                                    @(hour.IsClosed ? "Kapalı" : $"{hour.OpenTime:HH\\:mm} - {hour.CloseTime:HH\\:mm}")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <address class="mb-0">
+                    @clinic.Address<br />
+                    Telefon: <a href="tel:@clinic.Phone.Replace(" ", "")">@clinic.Phone</a>
+                </address>
+            </div>
+        </div>
+
+        @if (vets.Count > 0)
+        {
+            <h3 class="h5 mt-5">Hekimlerimiz</h3>
+            <div class="row g-4">
+                @foreach (var vet in vets)
+                {
+                    <div class="col-md-6">
+                        <div class="vet-entry">
+                            <strong>@vet.FullName</strong>
+                            <p class="mb-0">@vet.Biography</p>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+}

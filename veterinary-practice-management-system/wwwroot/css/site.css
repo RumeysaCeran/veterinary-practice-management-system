@@ -1,31 +1,221 @@
+/* Renkler aşı karnesinden gelir: lacivert kapak, beyaz sayfa, açık mavi çizgiler, sarı işaret. */
+:root {
+  --karne-blue: #1d4586;
+  --karne-blue-dark: #15346a;
+  --ink: #1c2b3f;
+  --line: #c9d8ea;
+  --page-tint: #eef4fa;
+  --marker: #ffd95e;
+  --heading-font: "Trebuchet MS", "Segoe UI", sans-serif;
+
+  --bs-body-color: var(--ink);
+  --bs-link-color-rgb: 29, 69, 134;
+  --bs-link-hover-color-rgb: 21, 52, 106;
+}
+
 html {
-  font-size: 14px;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+  scroll-padding-top: 1rem;
 }
 
 body {
-  margin-bottom: 60px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+.page-body {
+  flex: 1 0 auto;
+  padding-top: 2rem;
+  padding-bottom: 3rem;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--heading-font);
+}
+
+/* Bağlantılar tag helper ile üretildiği için marka stili CSS isolation dosyasında çalışmaz. */
+.navbar-brand,
+.navbar-brand:hover {
+  color: var(--karne-blue);
+  font-family: var(--heading-font);
+  font-weight: 700;
+}
+
+/* Bootstrap düğmeleri */
+.btn-link {
+  --bs-btn-color: var(--karne-blue);
+  --bs-btn-hover-color: var(--karne-blue-dark);
+  --bs-btn-active-color: var(--karne-blue-dark);
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--karne-blue);
+  --bs-btn-border-color: var(--karne-blue);
+  --bs-btn-hover-bg: var(--karne-blue-dark);
+  --bs-btn-hover-border-color: var(--karne-blue-dark);
+  --bs-btn-active-bg: var(--karne-blue-dark);
+  --bs-btn-active-border-color: var(--karne-blue-dark);
+  --bs-btn-disabled-bg: var(--karne-blue);
+  --bs-btn-disabled-border-color: var(--karne-blue);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--karne-blue);
+  --bs-btn-border-color: var(--karne-blue);
+  --bs-btn-hover-bg: var(--karne-blue);
+  --bs-btn-hover-border-color: var(--karne-blue);
+  --bs-btn-active-bg: var(--karne-blue-dark);
+  --bs-btn-active-border-color: var(--karne-blue-dark);
+}
+
+a:focus-visible,
+.btn:focus-visible {
+  outline: 3px solid var(--karne-blue);
+  outline-offset: 2px;
+}
+
+/* Ortak sayfa öğeleri */
+.page-title {
+  font-size: 1.85rem;
+  font-weight: 700;
+}
+
+.section-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.reading-width {
+  max-width: 42rem;
+}
+
+.record-table {
+  --bs-table-color: var(--ink);
+  border-color: var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+.record-table thead th {
+  background-color: var(--page-tint);
+}
+
+.record-table tbody th {
+  font-weight: 400;
+}
+
+.record-table .is-today > * {
+  background-color: var(--page-tint);
+  font-weight: 700;
+}
+
+/* Ana sayfa */
+.hero {
+  padding: 1rem 0 3.5rem;
+}
+
+.hero-title {
+  font-size: clamp(1.9rem, 4vw, 2.9rem);
+  font-weight: 700;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.hero-text {
+  font-size: 1.15rem;
+  margin: 1.25rem 0 1.75rem;
+  max-width: 34rem;
+}
+
+.vaccine-card {
+  border: 2px solid var(--karne-blue);
+  border-radius: 4px 14px 14px 4px;
+  margin: 0;
+  overflow: hidden;
+}
+
+.vaccine-card-cover {
+  background-color: var(--karne-blue);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 1.5rem;
+}
+
+.vaccine-card-name {
+  font-family: var(--heading-font);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.vaccine-card-table {
+  font-variant-numeric: tabular-nums;
+  width: 100%;
+}
+
+.vaccine-card-table th,
+.vaccine-card-table td {
+  border-bottom: 1px solid var(--line);
+  padding: 0.85rem 0.5rem;
+}
+
+.vaccine-card-table th:first-child,
+.vaccine-card-table td:first-child {
+  padding-left: 1.5rem;
+}
+
+.due-soon {
+  background-color: var(--marker);
+  font-weight: 700;
+  padding: 0.1rem 0.3rem;
+}
+
+.vaccine-card figcaption {
   color: var(--bs-secondary-color);
-  text-align: end;
+  font-size: 0.875rem;
+  padding: 0.75rem 1.5rem;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+.clinic-section {
+  border-top: 1px solid var(--line);
+  padding: 2.5rem 0;
+}
+
+.clinic-intro {
+  margin-bottom: 2rem;
+  max-width: 42rem;
+}
+
+.vet-entry {
+  border-left: 4px solid var(--karne-blue);
+  padding-left: 1rem;
+}
+
+/* Admin paneli yan menüsü */
+.admin-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.admin-nav-link {
+  border-radius: 4px;
+  color: var(--ink);
+  padding: 0.5rem 0.75rem;
+  text-decoration: none;
+}
+
+.admin-nav-link:hover {
+  background-color: var(--page-tint);
+}
+
+.admin-nav-link.active {
+  background-color: var(--karne-blue);
+  color: #fff;
+}
+
+@media (min-width: 992px) {
+  .admin-nav {
+    flex-direction: column;
+  }
 }

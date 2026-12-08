@@ -28,7 +28,7 @@ public class ExaminationNote
     public string? Recommendations { get; set; }
 
     /// <summary>Muayene sırasında ölçülen kilo (isteğe bağlı).</summary>
-    [Range(typeof(decimal), "0.01", "1000", ErrorMessage = "{0} {1} ile {2} kg arasında olmalıdır.")]
+    [Range(typeof(decimal), "0.01", "1000", ParseLimitsInInvariantCulture = true, ErrorMessage = "{0} {1} ile {2} kg arasında olmalıdır.")]
     [Display(Name = "Ölçülen Kilo (kg)")]
     public decimal? MeasuredWeight { get; set; }
 

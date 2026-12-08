@@ -1,6 +1,9 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using VeterinaryPracticeManagementSystem.Data;
+using VeterinaryPracticeManagementSystem.Infrastructure;
 using VeterinaryPracticeManagementSystem.Models;
 using VeterinaryPracticeManagementSystem.Services;
 
@@ -65,7 +68,17 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddScoped<IClinicService, ClinicService>();
 builder.Services.AddScoped<IServiceTypeService, ServiceTypeService>();
 builder.Services.AddScoped<ISpecialtyService, SpecialtyService>();
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(TurkishMvcOptions.Configure);
+
+// Tarih, saat ve para biçimi, çalıştığı bilgisayardan bağımsız olarak her zaman Türkçe olsun.
+builder.Services.Configure<RequestLocalizationOptions>(options =>
+{
+    var turkish = new CultureInfo("tr-TR");
+    options.DefaultRequestCulture = new RequestCulture(turkish);
+    options.SupportedCultures = [turkish];
+    options.SupportedUICultures = [turkish];
+    options.RequestCultureProviders.Clear();
+});
 
 var app = builder.Build();
 
@@ -80,12 +93,18 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseRequestLocalization();
 app.UseRouting();
 
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+app.MapControllerRoute(
+    name: "areas",
+    pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}")
+    .WithStaticAssets();
 
 app.MapControllerRoute(
     name: "default",

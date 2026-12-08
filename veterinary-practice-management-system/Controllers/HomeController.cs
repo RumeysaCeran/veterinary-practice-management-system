@@ -1,14 +1,30 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using VeterinaryPracticeManagementSystem.Models;
+using VeterinaryPracticeManagementSystem.Models.ViewModels;
+using VeterinaryPracticeManagementSystem.Services;
 
 namespace VeterinaryPracticeManagementSystem.Controllers;
 
+/// <summary>Herkese açık sayfalar: ana sayfa, gizlilik ve hata.</summary>
 public class HomeController : Controller
 {
-    public IActionResult Index()
+    private readonly IClinicService _clinicService;
+
+    public HomeController(IClinicService clinicService)
     {
-        return View();
+        _clinicService = clinicService;
+    }
+
+    public async Task<IActionResult> Index()
+    {
+        var model = new HomeIndexViewModel
+        {
+            Clinics = await _clinicService.GetAllAsync(activeOnly: true),
+            Today = DateOnly.FromDateTime(DateTime.Today)
+        };
+
+        return View(model);
     }
 
     public IActionResult Privacy()

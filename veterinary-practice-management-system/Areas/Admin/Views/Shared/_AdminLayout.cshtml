@@ -1,0 +1,20 @@
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+
+<div class="row g-4">
+    <aside class="col-lg-3 col-xl-2">
+        <nav class="admin-nav" aria-label="Yönetim menüsü">
+            <a class="admin-nav-link @(currentController == "Home" ? "active" : null)"
+               asp-area="Admin" asp-controller="Home" asp-action="Index">Genel bakış</a>
+        </nav>
+    </aside>
+    <div class="col-lg-9 col-xl-10">
+        @RenderBody()
+    </div>
+</div>
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

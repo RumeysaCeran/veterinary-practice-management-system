@@ -1,8 +1,6 @@
-@using System.Globalization
 @model HomeIndexViewModel
 @{
     ViewData["Title"] = "Ana Sayfa";
-    var dayNames = CultureInfo.CurrentCulture.DateTimeFormat;
     var isSignedIn = User.Identity?.IsAuthenticated == true;
 }
 
@@ -60,8 +58,7 @@
 {
     var services = clinic.ServiceTypes.Where(s => s.IsActive).OrderBy(s => s.Name).ToList();
     var vets = clinic.Veterinarians.Where(v => v.IsActive).OrderBy(v => v.FirstName).ToList();
-    // Hafta pazartesiden başlasın: Pazar (0) sona alınır.
-    var hours = clinic.WorkingHours.OrderBy(h => ((int)h.DayOfWeek + 6) % 7).ToList();
+    var hours = clinic.WorkingHours.OrderBy(h => h.DayOfWeek.MondayFirstOrder()).ToList();
 
     <section class="clinic-section" aria-labelledby="klinik-@clinic.Id">
         <h2 id="klinik-@clinic.Id" class="section-title">@clinic.Name</h2>
@@ -109,7 +106,7 @@
                         {
                             var isToday = hour.DayOfWeek == Model.Today.DayOfWeek;
                             <tr class="@(isToday ? "is-today" : null)">
-                                <th scope="row">@dayNames.GetDayName(hour.DayOfWeek)@(isToday ? " (bugün)" : "")</th>
+                                <th scope="row">@hour.DayOfWeek.ToTurkishName()@(isToday ? " (bugün)" : "")</th>
                                 <td class="text-end">
                                     @(hour.IsClosed ? "Kapalı" : $"{hour.OpenTime:HH\\:mm} - {hour.CloseTime:HH\\:mm}")
                                 </td>

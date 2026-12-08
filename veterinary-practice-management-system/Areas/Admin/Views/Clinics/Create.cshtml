@@ -1,0 +1,16 @@
+@model ClinicFormModel
+@{
+    ViewData["Title"] = "Klinik Ekle";
+}
+
+<h1 class="page-title mb-4">Klinik Ekle</h1>
+
+<form asp-action="Create" method="post" class="reading-width">
+    <partial name="_Form" />
+    <button type="submit" class="btn btn-primary">Klinik Ekle</button>
+    <a class="btn btn-link" asp-action="Index">Vazgeç</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

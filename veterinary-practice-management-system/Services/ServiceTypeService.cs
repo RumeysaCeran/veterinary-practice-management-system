@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using VeterinaryPracticeManagementSystem.Data;
+using VeterinaryPracticeManagementSystem.Infrastructure;
 using VeterinaryPracticeManagementSystem.Models;
 
 namespace VeterinaryPracticeManagementSystem.Services;
@@ -56,11 +57,7 @@ public class ServiceTypeService : IServiceTypeService
         }
 
         var trimmedName = serviceType.Name.Trim();
-        var duplicate = await _context.ServiceTypes.AnyAsync(s =>
-            s.ClinicId == serviceType.ClinicId &&
-            s.Name.ToLower() == trimmedName.ToLower());
-
-        if (duplicate)
+        if (await NameExistsAsync(serviceType.ClinicId, trimmedName))
         {
             return ServiceResult<ServiceType>.Conflict($"Bu klinikte '{trimmedName}' adlı hizmet zaten tanımlı.");
         }
@@ -91,14 +88,21 @@ public class ServiceTypeService : IServiceTypeService
         }
 
         var trimmedName = serviceType.Name.Trim();
-        var duplicate = await _context.ServiceTypes.AnyAsync(s =>
-            s.Id != serviceType.Id &&
-            s.ClinicId == serviceType.ClinicId &&
-            s.Name.ToLower() == trimmedName.ToLower());
-
-        if (duplicate)
+        if (await NameExistsAsync(serviceType.ClinicId, trimmedName, serviceType.Id))
         {
             return ServiceResult<ServiceType>.Conflict($"Bu klinikte '{trimmedName}' adlı başka bir hizmet zaten tanımlı.");
+        }
+
+        if (existing.ClinicId != serviceType.ClinicId)
+        {
+            // Hizmeti veren hekimler ve alınmış randevular eski kliniğe ait kalacağı için taşımaya izin verilmez.
+            var isInUse = await _context.ServiceTypes.AnyAsync(s =>
+                s.Id == serviceType.Id && (s.Veterinarians.Any() || s.Appointments.Any()));
+
+            if (isInUse)
+            {
+                return ServiceResult<ServiceType>.Conflict("Bu hizmete bağlı hekim veya randevu olduğu için kliniği değiştirilemez.");
+            }
         }
 
         existing.Name = trimmedName;
@@ -135,5 +139,16 @@ public class ServiceTypeService : IServiceTypeService
         _context.ServiceTypes.Remove(existing);
         await _context.SaveChangesAsync();
         return ServiceResult.Ok();
+    }
+
+    /// <summary>Ad karşılaştırması Türkçe harf kurallarıyla (İ/i, I/ı) uygulama tarafında yapılır.</summary>
+    private async Task<bool> NameExistsAsync(int clinicId, string name, int? excludedId = null)
+    {
+        var names = await _context.ServiceTypes
+            .Where(x => x.ClinicId == clinicId && x.Id != excludedId)
+            .Select(x => x.Name)
+            .ToListAsync();
+
+        return names.Any(n => TurkishText.EqualsIgnoreCase(n, name));
     }
 }

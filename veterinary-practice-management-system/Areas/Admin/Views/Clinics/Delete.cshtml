@@ -1,0 +1,13 @@
+@model Clinic
+@{
+    ViewData["Title"] = "Kliniği Sil";
+}
+
+<h1 class="page-title">Kliniği Sil</h1>
+<p><strong>@Model.Name</strong> kaydı kalıcı olarak silinecek. Bu işlem geri alınamaz.</p>
+<p class="text-muted">Hizmeti veya hekimi olan klinik silinemez; bunun yerine pasif yapabilirsiniz.</p>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Kliniği Sil</button>
+    <a class="btn btn-link" asp-action="Index">Vazgeç</a>
+</form>

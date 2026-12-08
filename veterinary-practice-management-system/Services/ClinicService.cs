@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using VeterinaryPracticeManagementSystem.Data;
+using VeterinaryPracticeManagementSystem.Infrastructure;
 using VeterinaryPracticeManagementSystem.Models;
 
 namespace VeterinaryPracticeManagementSystem.Services;
@@ -44,10 +45,7 @@ public class ClinicService : IClinicService
     public async Task<ServiceResult<Clinic>> CreateAsync(Clinic clinic, IEnumerable<ClinicWorkingHour>? workingHours = null)
     {
         var trimmedName = clinic.Name.Trim();
-        var exists = await _context.Clinics
-            .AnyAsync(c => c.Name.ToLower() == trimmedName.ToLower());
-
-        if (exists)
+        if (await NameExistsAsync(trimmedName))
         {
             return ServiceResult<Clinic>.Conflict($"'{trimmedName}' adında bir klinik zaten mevcut.");
         }
@@ -87,10 +85,7 @@ public class ClinicService : IClinicService
         }
 
         var trimmedName = clinic.Name.Trim();
-        var duplicate = await _context.Clinics
-            .AnyAsync(c => c.Id != clinic.Id && c.Name.ToLower() == trimmedName.ToLower());
-
-        if (duplicate)
+        if (await NameExistsAsync(trimmedName, clinic.Id))
         {
             return ServiceResult<Clinic>.Conflict($"'{trimmedName}' adında başka bir klinik zaten mevcut.");
         }
@@ -219,5 +214,16 @@ public class ClinicService : IClinicService
             });
         }
         return list;
+    }
+
+    /// <summary>Ad karşılaştırması Türkçe harf kurallarıyla (İ/i, I/ı) uygulama tarafında yapılır.</summary>
+    private async Task<bool> NameExistsAsync(string name, int? excludedId = null)
+    {
+        var names = await _context.Clinics
+            .Where(x => x.Id != excludedId)
+            .Select(x => x.Name)
+            .ToListAsync();
+
+        return names.Any(n => TurkishText.EqualsIgnoreCase(n, name));
     }
 }

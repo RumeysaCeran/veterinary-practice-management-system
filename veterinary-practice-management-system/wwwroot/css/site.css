@@ -80,6 +80,19 @@ a:focus-visible,
   font-weight: 700;
 }
 
+.page-head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.page-head .page-title {
+  margin-bottom: 0;
+}
+
 .section-title {
   font-size: 1.6rem;
   font-weight: 700;

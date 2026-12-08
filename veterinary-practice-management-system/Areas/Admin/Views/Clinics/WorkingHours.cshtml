@@ -1,0 +1,56 @@
+@model WorkingHoursFormModel
+@{
+    ViewData["Title"] = "Çalışma Saatleri";
+    var clinicId = ViewContext.RouteData.Values["id"];
+}
+
+<h1 class="page-title">Çalışma Saatleri</h1>
+<p>@ViewData["ClinicName"]</p>
+
+<form asp-action="WorkingHours" method="post" id="workingHoursForm">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="table-responsive">
+        <table class="table record-table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Gün</th>
+                    <th scope="col">Açılış</th>
+                    <th scope="col">Kapanış</th>
+                    <th scope="col">Kapalı</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (var i = 0; i < Model.Days.Count; i++)
+                {
+                    var dayName = Model.Days[i].DayOfWeek.ToTurkishName();
+                    <tr data-day-row>
+                        <th scope="row">
+                            @dayName
+                            <input type="hidden" asp-for="Days[i].DayOfWeek" />
+                        </th>
+                        <td>
+                            <input asp-for="Days[i].OpenTime" asp-format="{0:HH\:mm}" class="form-control" data-open aria-label="@dayName açılış" />
+                            <span asp-validation-for="Days[i].OpenTime" class="text-danger small"></span>
+                        </td>
+                        <td>
+                            <input asp-for="Days[i].CloseTime" asp-format="{0:HH\:mm}" class="form-control" data-close aria-label="@dayName kapanış" />
+                            <span asp-validation-for="Days[i].CloseTime" class="text-danger small"></span>
+                        </td>
+                        <td>
+                            <input asp-for="Days[i].IsClosed" class="form-check-input" data-closed aria-label="@dayName kapalı" />
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Saatleri Kaydet</button>
+    <a class="btn btn-link" asp-action="Details" asp-route-id="@clinicId">Vazgeç</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/working-hours.js" asp-append-version="true"></script>
+}

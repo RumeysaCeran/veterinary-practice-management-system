@@ -1,0 +1,24 @@
+@model ServiceType
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="page-head">
+    <h1 class="page-title">@Model.Name <span class="fs-6"><partial name="_StatusBadge" model="Model.IsActive" /></span></h1>
+    <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Id">Düzenle</a>
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Klinik</dt>
+    <dd class="col-sm-9">@Model.Clinic?.Name</dd>
+    <dt class="col-sm-3">Süre</dt>
+    <dd class="col-sm-9">@Model.DurationMinutes dk</dd>
+    <dt class="col-sm-3">Ücret</dt>
+    <dd class="col-sm-9">@Model.Price.ToString("N2") ₺</dd>
+    <dt class="col-sm-3">Açıklama</dt>
+    <dd class="col-sm-9">@(Model.Description ?? "Girilmedi")</dd>
+    <dt class="col-sm-3">Hizmeti veren hekimler</dt>
+    <dd class="col-sm-9">@(Model.Veterinarians.Count == 0 ? "Henüz atanmadı" : string.Join(", ", Model.Veterinarians.Select(v => v.FullName)))</dd>
+</dl>
+
+<a asp-action="Index">Hizmet listesine dön</a>

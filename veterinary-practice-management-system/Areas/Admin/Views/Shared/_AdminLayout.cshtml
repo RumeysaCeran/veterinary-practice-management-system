@@ -14,7 +14,7 @@
                asp-area="Admin" asp-controller="ServiceTypes" asp-action="Index">Hizmetler</a>
             <a class="admin-nav-link @(currentController == "Specialties" ? "active" : null)"
                asp-area="Admin" asp-controller="Specialties" asp-action="Index">Uzmanlıklar</a>
-            <a class="admin-nav-link @(currentController == "Veterinarians" ? "active" : null)"
+            <a class="admin-nav-link @(currentController is "Veterinarians" or "Availabilities" ? "active" : null)"
                asp-area="Admin" asp-controller="Veterinarians" asp-action="Index">Hekimler</a>
         </nav>
     </aside>

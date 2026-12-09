@@ -42,4 +42,12 @@ else
     </table>
 }
 
+<div class="page-head mt-4">
+    <h2 class="h5 mb-0">Müsaitlik saatleri</h2>
+    <a asp-controller="Availabilities" asp-action="Index" asp-route-veterinarianId="@Model.Id">Saatleri düzenle</a>
+</div>
+<div class="mb-4">
+    <partial name="_WeeklyAvailability" model="Model.Availabilities" />
+</div>
+
 <a asp-action="Index">Hekim listesine dön</a>

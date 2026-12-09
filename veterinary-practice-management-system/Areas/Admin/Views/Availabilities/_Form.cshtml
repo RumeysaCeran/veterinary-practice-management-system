@@ -1,0 +1,31 @@
+@model AvailabilityFormModel
+@{
+    var days = Enum.GetValues<DayOfWeek>().OrderBy(d => d.MondayFirstOrder());
+}
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+<input type="hidden" asp-for="VeterinarianId" />
+
+<div class="row">
+    <div class="col-12 mb-3">
+        <label asp-for="DayOfWeek" class="form-label"></label>
+        <select asp-for="DayOfWeek" class="form-select">
+            <option value="">Gün seçin</option>
+            @foreach (var day in days)
+            {
+                <option value="@day">@day.ToTurkishName()</option>
+            }
+        </select>
+        <span asp-validation-for="DayOfWeek" class="text-danger small"></span>
+    </div>
+    <div class="col-6 mb-3">
+        <label asp-for="StartTime" class="form-label"></label>
+        <input asp-for="StartTime" asp-format="{0:HH\:mm}" class="form-control" data-range-start />
+        <span asp-validation-for="StartTime" class="text-danger small"></span>
+    </div>
+    <div class="col-6 mb-3">
+        <label asp-for="EndTime" class="form-label"></label>
+        <input asp-for="EndTime" asp-format="{0:HH\:mm}" class="form-control" data-range-end />
+        <span asp-validation-for="EndTime" class="text-danger small"></span>
+    </div>
+</div>

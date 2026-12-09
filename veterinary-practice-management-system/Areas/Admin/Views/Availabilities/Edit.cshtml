@@ -1,0 +1,18 @@
+@model AvailabilityFormModel
+@{
+    ViewData["Title"] = "Müsaitlik Aralığını Düzenle";
+}
+
+<h1 class="page-title">Müsaitlik Aralığını Düzenle</h1>
+<p>@ViewData["VeterinarianName"]</p>
+
+<form asp-action="Edit" method="post" class="reading-width">
+    <partial name="_Form" />
+    <button type="submit" class="btn btn-primary">Değişiklikleri Kaydet</button>
+    <a class="btn btn-link" asp-action="Index" asp-route-veterinarianId="@Model.VeterinarianId">Vazgeç</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/time-range.js" asp-append-version="true"></script>
+}

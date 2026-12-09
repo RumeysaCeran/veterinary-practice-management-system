@@ -25,6 +25,7 @@ public class VeterinarianService : IVeterinarianService
             .Include(v => v.User)
             .Include(v => v.Specialties)
             .Include(v => v.ServiceTypes)
+            .Include(v => v.Availabilities)
             .AsQueryable();
 
         if (clinicId.HasValue)

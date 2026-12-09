@@ -36,6 +36,7 @@ else
                         <td class="text-end">@vet.ServiceTypes.Count</td>
                         <td><partial name="_StatusBadge" model="vet.IsActive" /></td>
                         <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary" asp-controller="Availabilities" asp-action="Index" asp-route-veterinarianId="@vet.Id">Saatler</a>
                             <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@vet.Id">Düzenle</a>
                             <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@vet.Id">Sil</a>
                         </td>

@@ -204,6 +204,25 @@ a:focus-visible,
   padding-left: 1rem;
 }
 
+.weekly-availability {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.weekly-availability .day {
+  display: inline-block;
+  min-width: 6.5rem;
+}
+
+.availability-range {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
 /* Admin paneli yan menüsü */
 .admin-nav {
   display: flex;

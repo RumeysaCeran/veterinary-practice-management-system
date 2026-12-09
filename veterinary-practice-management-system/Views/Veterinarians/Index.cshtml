@@ -25,7 +25,9 @@
                     <dt>Uzmanlık alanları</dt>
                     <dd>@(vet.Specialties.Count == 0 ? "Belirtilmedi" : string.Join(", ", vet.Specialties.OrderBy(s => s.Name).Select(s => s.Name)))</dd>
                     <dt>Verdiği hizmetler</dt>
-                    <dd class="mb-0">@(vet.ServiceTypes.Count(s => s.IsActive) == 0 ? "Belirtilmedi" : string.Join(", ", vet.ServiceTypes.Where(s => s.IsActive).OrderBy(s => s.Name).Select(s => s.Name)))</dd>
+                    <dd>@(vet.ServiceTypes.Count(s => s.IsActive) == 0 ? "Belirtilmedi" : string.Join(", ", vet.ServiceTypes.Where(s => s.IsActive).OrderBy(s => s.Name).Select(s => s.Name)))</dd>
+                    <dt>Müsait olduğu saatler</dt>
+                    <dd class="mb-0"><partial name="_WeeklyAvailability" model="vet.Availabilities" /></dd>
                 </dl>
             </div>
         </section>

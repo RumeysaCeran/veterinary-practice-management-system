@@ -1,0 +1,25 @@
+@* Hekimin haftalık müsaitlik aralıklarını gün gün listeler. Admin ve herkese açık sayfalarda ortak kullanılır. *@
+@model IEnumerable<VeterinarianAvailability>
+@{
+    var byDay = Model
+        .GroupBy(a => a.DayOfWeek)
+        .OrderBy(g => g.Key.MondayFirstOrder())
+        .ToList();
+}
+
+@if (byDay.Count == 0)
+{
+    <span class="text-muted">Henüz tanımlanmadı</span>
+}
+else
+{
+    <ul class="weekly-availability">
+        @foreach (var day in byDay)
+        {
+            <li>
+                <span class="day">@day.Key.ToTurkishName()</span>
+                @string.Join(", ", day.OrderBy(a => a.StartTime).Select(a => $"{a.StartTime:HH\\:mm} - {a.EndTime:HH\\:mm}"))
+            </li>
+        }
+    </ul>
+}

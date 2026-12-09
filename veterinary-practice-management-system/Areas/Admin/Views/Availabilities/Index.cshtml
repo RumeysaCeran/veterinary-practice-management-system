@@ -1,0 +1,74 @@
+@model AvailabilityPageModel
+@{
+    ViewData["Title"] = "Müsaitlik Saatleri";
+    var days = Enum.GetValues<DayOfWeek>().OrderBy(d => d.MondayFirstOrder());
+}
+
+<div class="page-head">
+    <h1 class="page-title">Müsaitlik Saatleri</h1>
+    <a asp-controller="Veterinarians" asp-action="Details" asp-route-id="@Model.Veterinarian.Id">Hekim bilgilerine dön</a>
+</div>
+<p>
+    <strong>@Model.Veterinarian.FullName</strong>, @Model.Veterinarian.Clinic?.Name.
+    Üyeler yalnızca bu aralıklara randevu alabilir.
+</p>
+
+<div class="row gy-4 gx-lg-5">
+    <div class="col-xl-7">
+        <div class="table-responsive">
+            <table class="table record-table align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Gün</th>
+                        <th scope="col">Klinik açık</th>
+                        <th scope="col">Hekim müsait</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var day in days)
+                    {
+                        var clinicHour = Model.ClinicHours.FirstOrDefault(h => h.DayOfWeek == day);
+                        var ranges = Model.Availabilities.Where(a => a.DayOfWeek == day).ToList();
+                        <tr>
+                            <th scope="row">@day.ToTurkishName()</th>
+                            <td class="text-nowrap">
+                                @(clinicHour is null || clinicHour.IsClosed ? "Kapalı" : $"{clinicHour.OpenTime:HH\\:mm} - {clinicHour.CloseTime:HH\\:mm}")
+                            </td>
+                            <td>
+                                @if (ranges.Count == 0)
+                                {
+                                    <span class="text-muted">Müsait değil</span>
+                                }
+                                @foreach (var range in ranges)
+                                {
+                                    <div class="availability-range">
+                                        <span class="text-nowrap">@range.StartTime.ToString("HH:mm") - @range.EndTime.ToString("HH:mm")</span>
+                                        <a class="btn btn-sm btn-link" asp-action="Edit" asp-route-id="@range.Id">Düzenle</a>
+                                        <form asp-action="Delete" asp-route-id="@range.Id" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-link text-danger"
+                                                    aria-label="@day.ToTurkishName() @range.StartTime.ToString("HH:mm") aralığını sil">Sil</button>
+                                        </form>
+                                    </div>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-xl-5">
+        <h2 class="h5">Aralık ekle</h2>
+        <p class="form-text mt-0">Öğle arası için aynı güne iki aralık ekleyin (ör. 09:00 - 12:00 ve 13:00 - 18:00).</p>
+        <form asp-action="Create" method="post">
+            <partial name="_Form" model="Model.NewItem" />
+            <button type="submit" class="btn btn-primary">Aralık Ekle</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/time-range.js" asp-append-version="true"></script>
+}

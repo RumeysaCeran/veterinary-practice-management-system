@@ -1,0 +1,82 @@
+@model VeterinarianFormModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<div class="row">
+    <div class="col-md-3 mb-3">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="FirstName" class="form-label"></label>
+        <input asp-for="FirstName" class="form-control" />
+        <span asp-validation-for="FirstName" class="text-danger small"></span>
+    </div>
+    <div class="col-md-5 mb-3">
+        <label asp-for="LastName" class="form-label"></label>
+        <input asp-for="LastName" class="form-control" />
+        <span asp-validation-for="LastName" class="text-danger small"></span>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="ClinicId" class="form-label"></label>
+        <select asp-for="ClinicId" class="form-select" data-clinic-select>
+            <option value="">Klinik seçin</option>
+            @foreach (var clinic in Model.Clinics)
+            {
+                <option value="@clinic.Id">@clinic.Name</option>
+            }
+        </select>
+        <span asp-validation-for="ClinicId" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Phone" class="form-label"></label>
+        <input asp-for="Phone" class="form-control" />
+        <span asp-validation-for="Phone" class="text-danger small"></span>
+    </div>
+</div>
+<div class="mb-3">
+    <label asp-for="Biography" class="form-label"></label>
+    <textarea asp-for="Biography" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Biography" class="text-danger small"></span>
+</div>
+
+<div class="row">
+    <fieldset class="col-md-6 mb-3">
+        <legend class="form-label fs-6">Uzmanlık alanları</legend>
+        @foreach (var specialty in Model.Specialties)
+        {
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="SpecialtyIds" value="@specialty.Id"
+                       id="specialty-@specialty.Id" checked="@Model.SpecialtyIds.Contains(specialty.Id)" />
+                <label class="form-check-label" for="specialty-@specialty.Id">@specialty.Name</label>
+            </div>
+        }
+    </fieldset>
+    <fieldset class="col-md-6 mb-3">
+        <legend class="form-label fs-6">Verdiği hizmetler</legend>
+        @* Bootstrap, legend'dan hemen sonraki öğeye "clear" uygular; kutular bu yüzden tek bir div içinde. *@
+        <div>
+            <p class="form-text mt-0" data-service-hint>Hizmetleri görmek için önce klinik seçin.</p>
+            @foreach (var service in Model.ServiceTypes)
+            {
+                <div class="form-check" data-service-clinic="@service.ClinicId">
+                    <input class="form-check-input" type="checkbox" name="ServiceTypeIds" value="@service.Id"
+                           id="service-@service.Id" checked="@Model.ServiceTypeIds.Contains(service.Id)" />
+                    <label class="form-check-label" for="service-@service.Id">
+                        @service.Name
+                        <span class="text-muted small">(@service.DurationMinutes dk@(service.IsActive ? "" : ", pasif"))</span>
+                    </label>
+                </div>
+            }
+        </div>
+    </fieldset>
+</div>
+
+<div class="form-check mb-4">
+    <input asp-for="IsActive" class="form-check-input" />
+    <label asp-for="IsActive" class="form-check-label"></label>
+    <div class="form-text">Pasif hekim sitede listelenmez ve ondan randevu alınamaz.</div>
+</div>

@@ -1,0 +1,16 @@
+@model Veterinarian
+@{
+    ViewData["Title"] = "Hekimi Sil";
+}
+
+<h1 class="page-title">Hekimi Sil</h1>
+<p>
+    <strong>@Model.FullName</strong> kaydı ve <strong>@(Model.User?.Email ?? "bağlı")</strong> giriş hesabı
+    kalıcı olarak silinecek. Bu işlem geri alınamaz.
+</p>
+<p class="text-muted">Randevusu olan hekim silinemez; bunun yerine pasif yapabilirsiniz.</p>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Hekimi Sil</button>
+    <a class="btn btn-link" asp-action="Index">Vazgeç</a>
+</form>

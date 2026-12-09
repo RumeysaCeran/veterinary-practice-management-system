@@ -1,0 +1,37 @@
+@model VeterinarianEditModel
+@{
+    ViewData["Title"] = "Hekimi Düzenle";
+    var id = ViewContext.RouteData.Values["id"];
+}
+
+<h1 class="page-title mb-4">Hekimi Düzenle</h1>
+
+<form asp-action="Edit" method="post">
+    <partial name="_Form" />
+
+    <fieldset class="mb-4">
+        <legend class="h5">Giriş hesabı</legend>
+        <p class="mb-3">E-posta: <strong>@(Model.AccountEmail ?? "Hesap yok")</strong></p>
+        <p class="form-text mt-0">Şifreyi değiştirmek istemiyorsanız aşağıdaki alanları boş bırakın.</p>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="NewPassword" class="form-label"></label>
+                <input asp-for="NewPassword" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="NewPassword" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="ConfirmNewPassword" class="form-label"></label>
+                <input asp-for="ConfirmNewPassword" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="ConfirmNewPassword" class="text-danger small"></span>
+            </div>
+        </div>
+    </fieldset>
+
+    <button type="submit" class="btn btn-primary">Değişiklikleri Kaydet</button>
+    <a class="btn btn-link" asp-action="Details" asp-route-id="@id">Vazgeç</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/veterinarian-form.js" asp-append-version="true"></script>
+}

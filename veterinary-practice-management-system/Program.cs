@@ -68,6 +68,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddScoped<IClinicService, ClinicService>();
 builder.Services.AddScoped<IServiceTypeService, ServiceTypeService>();
 builder.Services.AddScoped<ISpecialtyService, SpecialtyService>();
+builder.Services.AddScoped<IVeterinarianService, VeterinarianService>();
 builder.Services.AddControllersWithViews(TurkishMvcOptions.Configure);
 
 // Tarih, saat ve para biçimi, çalıştığı bilgisayardan bağımsız olarak her zaman Türkçe olsun.

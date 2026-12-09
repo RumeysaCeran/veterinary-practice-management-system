@@ -1,0 +1,33 @@
+@model List<Veterinarian>
+@{
+    ViewData["Title"] = "Hekimlerimiz";
+}
+
+<h1 class="page-title mb-4">Hekimlerimiz</h1>
+
+@if (Model.Count == 0)
+{
+    <p>Şu anda listelenecek hekim yok.</p>
+}
+
+<div class="row gy-5 gx-lg-5">
+    @foreach (var vet in Model)
+    {
+        <section class="col-lg-6" aria-labelledby="hekim-@vet.Id">
+            <div class="vet-entry">
+                <h2 id="hekim-@vet.Id" class="h5 mb-1">@vet.FullName</h2>
+                <p class="text-muted mb-2">@vet.Clinic?.Name</p>
+                @if (!string.IsNullOrEmpty(vet.Biography))
+                {
+                    <p>@vet.Biography</p>
+                }
+                <dl class="mb-0">
+                    <dt>Uzmanlık alanları</dt>
+                    <dd>@(vet.Specialties.Count == 0 ? "Belirtilmedi" : string.Join(", ", vet.Specialties.OrderBy(s => s.Name).Select(s => s.Name)))</dd>
+                    <dt>Verdiği hizmetler</dt>
+                    <dd class="mb-0">@(vet.ServiceTypes.Count(s => s.IsActive) == 0 ? "Belirtilmedi" : string.Join(", ", vet.ServiceTypes.Where(s => s.IsActive).OrderBy(s => s.Name).Select(s => s.Name)))</dd>
+                </dl>
+            </div>
+        </section>
+    }
+</div>

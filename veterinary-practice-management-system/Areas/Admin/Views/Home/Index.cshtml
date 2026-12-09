@@ -15,7 +15,7 @@
     </thead>
     <tbody>
         <tr><td><a asp-controller="Clinics" asp-action="Index">Klinik</a></td><td class="text-end">@Model.ClinicCount</td></tr>
-        <tr><td>Veteriner hekim</td><td class="text-end">@Model.VeterinarianCount</td></tr>
+        <tr><td><a asp-controller="Veterinarians" asp-action="Index">Veteriner hekim</a></td><td class="text-end">@Model.VeterinarianCount</td></tr>
         <tr><td><a asp-controller="ServiceTypes" asp-action="Index">Hizmet</a></td><td class="text-end">@Model.ServiceTypeCount</td></tr>
         <tr><td><a asp-controller="Specialties" asp-action="Index">Uzmanlık alanı</a></td><td class="text-end">@Model.SpecialtyCount</td></tr>
     </tbody>

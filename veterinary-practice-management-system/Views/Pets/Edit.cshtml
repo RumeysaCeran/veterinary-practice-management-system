@@ -1,0 +1,17 @@
+@model PetFormModel
+@{
+    ViewData["Title"] = "Bilgileri Düzenle";
+}
+
+<h1 class="page-title mb-4">Bilgileri Düzenle</h1>
+
+<form asp-action="Edit" method="post" enctype="multipart/form-data" class="reading-width">
+    <partial name="_Form" />
+    <button type="submit" class="btn btn-primary">Değişiklikleri Kaydet</button>
+    <a class="btn btn-link" asp-action="Details" asp-route-id="@ViewContext.RouteData.Values["id"]">Vazgeç</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/pet-form.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,13 @@
+@model Pet
+@{
+    ViewData["Title"] = "Kaydı Sil";
+}
+
+<h1 class="page-title">Kaydı Sil</h1>
+<p><strong>@Model.Name</strong> ve aşı kayıtları kalıcı olarak silinecek. Bu işlem geri alınamaz.</p>
+<p class="text-muted">Randevu geçmişi olan hayvanın kaydı silinemez.</p>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Kaydı Sil</button>
+    <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.Id">Vazgeç</a>
+</form>

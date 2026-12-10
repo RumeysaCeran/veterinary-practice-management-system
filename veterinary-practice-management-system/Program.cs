@@ -70,6 +70,8 @@ builder.Services.AddScoped<IServiceTypeService, ServiceTypeService>();
 builder.Services.AddScoped<ISpecialtyService, SpecialtyService>();
 builder.Services.AddScoped<IVeterinarianService, VeterinarianService>();
 builder.Services.AddScoped<IAvailabilityService, AvailabilityService>();
+builder.Services.AddScoped<IPetService, PetService>();
+builder.Services.AddScoped<IPetPhotoStorage, PetPhotoStorage>();
 builder.Services.AddControllersWithViews(TurkishMvcOptions.Configure);
 
 // Tarih, saat ve para biçimi, çalıştığı bilgisayardan bağımsız olarak her zaman Türkçe olsun.
@@ -96,6 +98,10 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRequestLocalization();
+
+// MapStaticAssets yalnızca derleme anında var olan dosyaları sunar.
+// Çalışırken yüklenen fotoğraflar (wwwroot/uploads) için klasik statik dosya ara katmanı gerekir.
+app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthentication();

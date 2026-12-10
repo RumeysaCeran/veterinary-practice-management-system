@@ -1,0 +1,10 @@
+@* Hayvanın fotoğrafı; fotoğraf yoksa adının baş harfi gösterilir. *@
+@model Pet
+@if (!string.IsNullOrEmpty(Model.PhotoPath))
+{
+    <img src="@Url.Content("~/" + Model.PhotoPath)" alt="@Model.Name" class="pet-avatar" />
+}
+else
+{
+    <span class="pet-avatar pet-avatar-empty" aria-hidden="true">@Model.Name[..1].ToUpper(new System.Globalization.CultureInfo("tr-TR"))</span>
+}

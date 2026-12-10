@@ -6,6 +6,12 @@
     <li class="nav-item">
         <a class="nav-link" asp-area="" asp-controller="Veterinarians" asp-action="Index">Hekimlerimiz</a>
     </li>
+    @if (User.IsInRole(RoleNames.Member))
+    {
+        <li class="nav-item">
+            <a class="nav-link" asp-area="" asp-controller="Pets" asp-action="Index">Hayvanlarım</a>
+        </li>
+    }
     @if (User.IsInRole(RoleNames.Admin))
     {
         <li class="nav-item">

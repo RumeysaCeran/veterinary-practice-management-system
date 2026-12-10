@@ -1,0 +1,72 @@
+@model Pet
+@{
+    ViewData["Title"] = Model.Name;
+    var today = DateOnly.FromDateTime(DateTime.Today);
+    var vaccinations = Model.Vaccinations.OrderByDescending(v => v.AdministeredDate).ToList();
+}
+
+<div class="pet-header">
+    <partial name="_PetAvatar" model="Model" />
+    <div class="flex-grow-1">
+        <h1 class="page-title mb-1">@Model.Name</h1>
+        <p class="text-muted mb-0">@Html.DisplayFor(m => m.Species)@(Model.Breed is null ? "" : $", {Model.Breed}")</p>
+    </div>
+    <div class="text-nowrap">
+        <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Id">Düzenle</a>
+        <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Sil</a>
+    </div>
+</div>
+
+<dl class="row reading-width">
+    <dt class="col-sm-4">Cinsiyet</dt>
+    <dd class="col-sm-8">@Html.DisplayFor(m => m.Gender)</dd>
+    <dt class="col-sm-4">Doğum tarihi</dt>
+    <dd class="col-sm-8">@Model.BirthDate.ToString("dd.MM.yyyy") (@Model.AgeText(today))</dd>
+    <dt class="col-sm-4">Kilo</dt>
+    <dd class="col-sm-8">@Model.Weight.ToString("0.##") kg</dd>
+    <dt class="col-sm-4">Notlar</dt>
+    <dd class="col-sm-8">@(Model.Notes ?? "Not girilmedi")</dd>
+</dl>
+
+<h2 class="h5 mt-4">Aşı kayıtları</h2>
+@if (vaccinations.Count == 0)
+{
+    <p>Henüz aşı kaydı yok.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table record-table">
+            <thead>
+                <tr>
+                    <th scope="col">Aşı</th>
+                    <th scope="col">Yapıldığı tarih</th>
+                    <th scope="col">Sonraki doz</th>
+                    <th scope="col">Hekim</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var vaccination in vaccinations)
+                {
+                    <tr>
+                        <td>@vaccination.VaccineName</td>
+                        <td>@vaccination.AdministeredDate.ToString("dd.MM.yyyy")</td>
+                        <td>
+                            @if (vaccination.NextDueDate is { } due)
+                            {
+                                <span class="@(due >= today && due <= today.AddDays(30) ? "due-soon" : null)">@due.ToString("dd.MM.yyyy")</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Tek doz</span>
+                            }
+                        </td>
+                        <td>@(vaccination.Veterinarian?.FullName ?? "Başka klinik")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<a asp-action="Index">Hayvanlarıma dön</a>

@@ -223,6 +223,69 @@ a:focus-visible,
   gap: 0.25rem;
 }
 
+/* Evcil hayvanlar */
+.pet-avatar {
+  border-radius: 50%;
+  flex: 0 0 auto;
+  height: 4rem;
+  object-fit: cover;
+  width: 4rem;
+}
+
+.pet-avatar-empty {
+  align-items: center;
+  background-color: var(--page-tint);
+  border: 2px solid var(--line);
+  color: var(--karne-blue);
+  display: inline-flex;
+  font-family: var(--heading-font);
+  font-size: 1.5rem;
+  font-weight: 700;
+  justify-content: center;
+}
+
+.pet-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pet-row {
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  padding: 1rem 0;
+}
+
+.pet-row-body {
+  flex: 1 1 14rem;
+}
+
+.pet-row-name {
+  font-family: var(--heading-font);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.pet-row-vaccine {
+  flex: 0 1 16rem;
+}
+
+.pet-header {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.pet-header .pet-avatar {
+  height: 5.5rem;
+  width: 5.5rem;
+}
+
 /* Admin paneli yan menüsü */
 .admin-nav {
   display: flex;

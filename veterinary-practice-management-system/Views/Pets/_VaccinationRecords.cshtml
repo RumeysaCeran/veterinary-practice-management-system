@@ -1,0 +1,73 @@
+@* Hayvan detay sayfasındaki aşı karnesi: geciken/yaklaşan dozlar ve tüm geçmiş. *@
+@model VeterinaryPracticeManagementSystem.Services.VaccinationSchedule
+@{
+    var today = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<div class="page-head mt-4">
+    <h2 class="h5 mb-0">Aşı kayıtları</h2>
+    <a class="btn btn-sm btn-outline-primary" asp-controller="Vaccinations" asp-action="Create" asp-route-petId="@Model.Pet.Id">Aşı Kaydı Ekle</a>
+</div>
+
+@if (Model.Overdue.Count > 0 || Model.Upcoming.Count > 0)
+{
+    <ul class="list-unstyled mb-3">
+        @foreach (var v in Model.Overdue)
+        {
+            <li><span class="badge text-bg-danger">Gecikti</span> @v.VaccineName, @v.NextDueDate!.Value.ToString("dd.MM.yyyy")</li>
+        }
+        @foreach (var v in Model.Upcoming)
+        {
+            <li>
+                <span class="badge text-bg-primary">Yaklaşan</span>
+                <span class="@(v.NextDueDate!.Value <= today.AddDays(30) ? "due-soon" : null)">@v.VaccineName, @v.NextDueDate.Value.ToString("dd.MM.yyyy")</span>
+            </li>
+        }
+    </ul>
+}
+
+@if (Model.History.Count == 0)
+{
+    <p>Henüz aşı kaydı yok.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table record-table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Aşı</th>
+                    <th scope="col">Yapıldığı tarih</th>
+                    <th scope="col">Sonraki doz</th>
+                    <th scope="col">Giren</th>
+                    <th scope="col"><span class="visually-hidden">İşlemler</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var v in Model.History)
+                {
+                    <tr>
+                        <td>
+                            @v.VaccineName
+                            @if (!string.IsNullOrEmpty(v.Notes))
+                            {
+                                <div class="small text-muted">@v.Notes</div>
+                            }
+                        </td>
+                        <td class="text-nowrap">@v.AdministeredDate.ToString("dd.MM.yyyy")</td>
+                        <td class="text-nowrap">@(v.NextDueDate?.ToString("dd.MM.yyyy") ?? "Tek doz")</td>
+                        <td>@(v.Veterinarian?.FullName ?? "Siz")</td>
+                        <td class="text-end text-nowrap">
+                            @if (v.VeterinarianId is null)
+                            {
+                                <a class="btn btn-sm btn-link" asp-controller="Vaccinations" asp-action="Edit" asp-route-id="@v.Id">Düzenle</a>
+                                <a class="btn btn-sm btn-link text-danger" asp-controller="Vaccinations" asp-action="Delete" asp-route-id="@v.Id">Sil</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="form-text">Hekimin girdiği kayıtlar yalnızca hekim tarafından değiştirilebilir.</p>
+}

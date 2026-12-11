@@ -1,0 +1,43 @@
+@model VaccinationFormModel
+@{
+    var today = DateTime.Today.ToString("yyyy-MM-dd");
+}
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+<input type="hidden" asp-for="PetId" />
+
+<div class="mb-3">
+    <label asp-for="VaccineName" class="form-label"></label>
+    <input asp-for="VaccineName" class="form-control" list="vaccineSuggestions" autocomplete="off" />
+    <datalist id="vaccineSuggestions">
+        <option value="Karma Aşı (FVRCP)"></option>
+        <option value="Karma Aşı (DHPPi)"></option>
+        <option value="Kuduz Aşısı"></option>
+        <option value="Lösemi Aşısı (FeLV)"></option>
+        <option value="Leptospiroz Aşısı"></option>
+        <option value="Bronşin Aşısı (KC)"></option>
+        <option value="İç Parazit Uygulaması"></option>
+        <option value="Dış Parazit Uygulaması"></option>
+    </datalist>
+    <span asp-validation-for="VaccineName" class="text-danger small"></span>
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="AdministeredDate" class="form-label"></label>
+        <input asp-for="AdministeredDate" class="form-control" max="@today"
+               data-msg-max="Aşının yapıldığı tarih bugünden sonra olamaz." data-range-start />
+        <span asp-validation-for="AdministeredDate" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="NextDueDate" class="form-label"></label>
+        <input asp-for="NextDueDate" class="form-control" data-range-end
+               data-range-message="Sonraki doz tarihi, aşının yapıldığı tarihten sonra olmalıdır." />
+        <div class="form-text">Tek dozluk aşılarda boş bırakın.</div>
+        <span asp-validation-for="NextDueDate" class="text-danger small"></span>
+    </div>
+</div>
+<div class="mb-4">
+    <label asp-for="Notes" class="form-label"></label>
+    <textarea asp-for="Notes" class="form-control" rows="2"></textarea>
+    <span asp-validation-for="Notes" class="text-danger small"></span>
+</div>

@@ -1,4 +1,5 @@
 using VeterinaryPracticeManagementSystem.Models;
+using VeterinaryPracticeManagementSystem.Services;
 
 namespace VeterinaryPracticeManagementSystem.Infrastructure;
 
@@ -25,12 +26,18 @@ public static class PetDisplay
         return remainder == 0 ? $"{years} yaş" : $"{years} yaş {remainder} ay";
     }
 
-    /// <summary>Bugünden itibaren ilk yapılması gereken aşı (yoksa null).</summary>
+    /// <summary>
+    /// Bugünden itibaren ilk yapılması gereken aşı (yoksa null).
+    /// Aşı karnesiyle aynı hesabı kullanır: tekrarlanmış aşının eski dozu sayılmaz.
+    /// </summary>
     public static Vaccination? NextVaccination(this Pet pet, DateOnly today)
     {
-        return pet.Vaccinations
-            .Where(v => v.NextDueDate.HasValue && v.NextDueDate.Value >= today)
-            .OrderBy(v => v.NextDueDate)
-            .FirstOrDefault();
+        return VaccinationSchedule.Build(pet, today).Upcoming.FirstOrDefault();
+    }
+
+    /// <summary>Sonraki doz tarihi geçmiş aşı sayısı.</summary>
+    public static int OverdueVaccinationCount(this Pet pet, DateOnly today)
+    {
+        return VaccinationSchedule.Build(pet, today).Overdue.Count;
     }
 }

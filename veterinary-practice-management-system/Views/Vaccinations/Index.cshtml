@@ -1,0 +1,64 @@
+@model List<VeterinaryPracticeManagementSystem.Services.VaccinationSchedule>
+@{
+    ViewData["Title"] = "Aşı Takvimi";
+    var today = DateOnly.FromDateTime(DateTime.Today);
+    // Tüm hayvanların geciken ve yaklaşan dozları tek listede, tarihe göre sıralanır.
+    var rows = Model
+        .SelectMany(s => s.Overdue.Select(v => (Schedule: s, Vaccination: v, IsOverdue: true))
+            .Concat(s.Upcoming.Select(v => (Schedule: s, Vaccination: v, IsOverdue: false))))
+        .OrderBy(r => r.Vaccination.NextDueDate)
+        .ToList();
+}
+
+<h1 class="page-title">Aşı Takvimi</h1>
+<p class="mb-4">Tüm hayvanlarınızın geciken ve yaklaşan aşı dozları.</p>
+
+@if (Model.Count == 0)
+{
+    <p>Henüz kayıtlı hayvanınız yok. <a asp-controller="Pets" asp-action="Create">Hayvan ekleyin</a>.</p>
+}
+else if (rows.Count == 0)
+{
+    <p>Planlanmış aşı dozu yok. Aşı kayıtlarını hayvanınızın sayfasından ekleyebilirsiniz.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table record-table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Tarih</th>
+                    <th scope="col">Hayvan</th>
+                    <th scope="col">Aşı</th>
+                    <th scope="col">Durum</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in rows)
+                {
+                    var due = row.Vaccination.NextDueDate!.Value;
+                    var days = due.DayNumber - today.DayNumber;
+                    <tr>
+                        <td class="text-nowrap">@due.ToString("dd.MM.yyyy")</td>
+                        <td><a asp-controller="Pets" asp-action="Details" asp-route-id="@row.Schedule.Pet.Id">@row.Schedule.Pet.Name</a></td>
+                        <td>@row.Vaccination.VaccineName</td>
+                        <td>
+                            @if (row.IsOverdue)
+                            {
+                                <span class="badge text-bg-danger">@(-days) gün gecikti</span>
+                            }
+                            else if (days == 0)
+                            {
+                                <span class="due-soon">Bugün</span>
+                            }
+                            else
+                            {
+                                <span class="@(days <= 30 ? "due-soon" : null)">@days gün kaldı</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

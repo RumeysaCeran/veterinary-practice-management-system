@@ -15,6 +15,12 @@ public static class TurkishText
         return string.Compare(first, second, Turkish, CompareOptions.IgnoreCase) == 0;
     }
 
+    /// <summary>
+    /// Metni gruplama ve karşılaştırma anahtarına çevirir: boşlukları kırpar ve Türkçe kurallarla
+    /// büyük harfe çevirir ("iç" ve "İç" ikisi de "İÇ" olur).
+    /// </summary>
+    public static string ToComparisonKey(string text) => text.Trim().ToUpper(Turkish);
+
     public static string ToTurkishName(this DayOfWeek day) => Turkish.DateTimeFormat.GetDayName(day);
 
     /// <summary>Haftayı pazartesiden başlatan sıra numarası (Pazartesi = 0, Pazar = 6).</summary>

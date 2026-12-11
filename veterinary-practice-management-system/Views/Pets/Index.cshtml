@@ -29,6 +29,10 @@
                 </div>
             </div>
             <div class="pet-row-vaccine">
+                @if (pet.OverdueVaccinationCount(today) is var overdue && overdue > 0)
+                {
+                    <span class="badge text-bg-danger mb-1">@overdue aşı gecikti</span>
+                }
                 @if (next is null)
                 {
                     <span class="text-muted">Planlanmış aşı yok</span>

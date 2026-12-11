@@ -71,6 +71,7 @@ builder.Services.AddScoped<ISpecialtyService, SpecialtyService>();
 builder.Services.AddScoped<IVeterinarianService, VeterinarianService>();
 builder.Services.AddScoped<IAvailabilityService, AvailabilityService>();
 builder.Services.AddScoped<IPetService, PetService>();
+builder.Services.AddScoped<IVaccinationService, VaccinationService>();
 builder.Services.AddScoped<IPetPhotoStorage, PetPhotoStorage>();
 builder.Services.AddControllersWithViews(TurkishMvcOptions.Configure);
 

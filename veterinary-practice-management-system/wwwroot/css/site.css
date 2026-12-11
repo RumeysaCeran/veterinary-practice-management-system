@@ -286,6 +286,29 @@ a:focus-visible,
   width: 5.5rem;
 }
 
+/* Uygun saatler */
+.slot-group {
+  border-top: 1px solid var(--line);
+  padding: 1rem 0;
+}
+
+.slot-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.slot {
+  border: 1px solid var(--karne-blue);
+  border-radius: 4px;
+  color: var(--karne-blue);
+  font-variant-numeric: tabular-nums;
+  padding: 0.3rem 0.65rem;
+}
+
 /* Admin paneli yan menüsü */
 .admin-nav {
   display: flex;

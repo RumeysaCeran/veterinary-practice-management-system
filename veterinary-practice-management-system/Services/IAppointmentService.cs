@@ -1,0 +1,31 @@
+using VeterinaryPracticeManagementSystem.Models;
+
+namespace VeterinaryPracticeManagementSystem.Services;
+
+/// <summary>
+/// Randevu iş kuralları: uygun saat hesabı, çakışma kontrolü ve durum geçişleri.
+/// MVC sayfaları, REST API ve MCP araçları bu kuralları buradan kullanır.
+/// </summary>
+public interface IAppointmentService
+{
+    /// <summary>Randevular bu aralıklarla başlar (10:00, 10:15, 10:30 ...).</summary>
+    const int SlotStepMinutes = 15;
+
+    /// <summary>En fazla bu kadar gün sonrasına randevu alınabilir.</summary>
+    const int MaxDaysAhead = 60;
+
+    /// <summary>Seçilen gün, hizmeti verebilen hekimlerin boş başlangıç saatleri.</summary>
+    Task<ServiceResult<AvailableSlotsResult>> GetAvailableSlotsAsync(int serviceTypeId, DateOnly date, int? veterinarianId = null);
+
+    /// <summary>Randevuyu "Bekliyor" durumunda oluşturur; uygun değilse nedenini açıklar.</summary>
+    Task<ServiceResult<Appointment>> CreateAsync(AppointmentRequest request, string ownerId);
+
+    /// <summary>Sahibin bekleyen veya onaylı randevusunu değiştirir; randevu yeniden "Bekliyor" olur.</summary>
+    Task<ServiceResult<Appointment>> UpdateAsync(int id, AppointmentRequest request, string ownerId);
+
+    /// <summary>Onaylama, reddetme, tamamlama ve iptal. Kimin neyi yapabileceği actor'a göre denetlenir.</summary>
+    Task<ServiceResult<Appointment>> ChangeStatusAsync(int id, AppointmentStatus newStatus, AppointmentActor actor, string? reason = null);
+
+    /// <summary>Randevuyu, işlemi yapan kişi görebiliyorsa döndürür; göremiyorsa null.</summary>
+    Task<Appointment?> GetByIdAsync(int id, AppointmentActor actor);
+}

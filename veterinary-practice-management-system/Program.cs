@@ -72,6 +72,10 @@ builder.Services.AddScoped<IVeterinarianService, VeterinarianService>();
 builder.Services.AddScoped<IAvailabilityService, AvailabilityService>();
 builder.Services.AddScoped<IPetService, PetService>();
 builder.Services.AddScoped<IVaccinationService, VaccinationService>();
+builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+
+// Şu anki zamanı veren servis. Randevu kuralları DateTime.Now yerine bunu kullanır.
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IPetPhotoStorage, PetPhotoStorage>();
 builder.Services.AddControllersWithViews(TurkishMvcOptions.Configure);
 

@@ -1,0 +1,66 @@
+@model SlotSearchViewModel
+@{
+    ViewData["Title"] = "Uygun Saatler";
+    var showClinic = Model.Services.Select(s => s.ClinicId).Distinct().Count() > 1;
+}
+
+<h1 class="page-title">Uygun Saatler</h1>
+<p class="mb-4">Hizmeti ve günü seçin; o gün hizmeti verebilen hekimlerin boş saatlerini görün.</p>
+
+<form method="get" class="row g-3 align-items-end mb-4">
+    <div class="col-md-5">
+        <label for="serviceTypeId" class="form-label">Hizmet</label>
+        <select id="serviceTypeId" name="serviceTypeId" class="form-select" required>
+            <option value="">Hizmet seçin</option>
+            @foreach (var service in Model.Services)
+            {
+                <option value="@service.Id" selected="@(service.Id == Model.ServiceTypeId)">
+                    @service.Name (@service.DurationMinutes dk)@(showClinic ? $" - {service.Clinic?.Name}" : "")
+                </option>
+            }
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label for="date" class="form-label">Tarih</label>
+        <input id="date" name="date" type="date" class="form-control" required
+               value="@Model.Date.ToString("yyyy-MM-dd")"
+               min="@Model.MinDate.ToString("yyyy-MM-dd")" max="@Model.MaxDate.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="col-md-3">
+        <button type="submit" class="btn btn-primary w-100">Saatleri Göster</button>
+    </div>
+</form>
+
+@if (Model.ErrorMessage is not null)
+{
+    <p class="alert alert-warning">@Model.ErrorMessage</p>
+}
+
+@if (Model.Result is { } result)
+{
+    <h2 class="h5">
+        @result.Date.ToString("d MMMM yyyy dddd"), @result.ServiceType.Name
+    </h2>
+    <p class="text-muted">
+        Süre @result.ServiceType.DurationMinutes dakika, ücret @result.ServiceType.Price.ToString("N2") ₺.
+        Saatler randevunun başlangıcıdır.
+    </p>
+
+    @if (result.Message is not null)
+    {
+        <p class="alert alert-info">@result.Message</p>
+    }
+
+    @foreach (var vet in result.Veterinarians)
+    {
+        <section class="slot-group" aria-label="@vet.VeterinarianName">
+            <h3 class="h6">@vet.VeterinarianName</h3>
+            <ul class="slot-list">
+                @foreach (var start in vet.StartTimes)
+                {
+                    <li class="slot">@start.ToString("HH:mm")</li>
+                }
+            </ul>
+        </section>
+    }
+}

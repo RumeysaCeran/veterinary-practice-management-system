@@ -18,7 +18,8 @@
         }
         else if (User.IsInRole(RoleNames.Member))
         {
-            <a class="btn btn-primary btn-lg" asp-controller="Pets" asp-action="Index">Hayvanlarım</a>
+            <a class="btn btn-primary btn-lg" asp-controller="Appointments" asp-action="Create">Randevu Al</a>
+            <a class="btn btn-link btn-lg" asp-controller="Pets" asp-action="Index">Hayvanlarım</a>
         }
         else if (User.IsInRole(RoleNames.Admin))
         {

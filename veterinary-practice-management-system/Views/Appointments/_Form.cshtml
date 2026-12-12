@@ -1,0 +1,66 @@
+@model AppointmentFormModel
+@{
+    var showClinic = Model.Services.Select(s => s.ClinicId).Distinct().Count() > 1;
+}
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="PetId" class="form-label"></label>
+        <select asp-for="PetId" class="form-select">
+            <option value="">Hayvan seçin</option>
+            @foreach (var pet in Model.Pets)
+            {
+                <option value="@pet.Id">@pet.Name</option>
+            }
+        </select>
+        <span asp-validation-for="PetId" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="ServiceTypeId" class="form-label"></label>
+        <select asp-for="ServiceTypeId" class="form-select" data-slot-service>
+            <option value="">Hizmet seçin</option>
+            @foreach (var service in Model.Services)
+            {
+                <option value="@service.Id">
+                    @service.Name (@service.DurationMinutes dk, @service.Price.ToString("N0") ₺)@(showClinic ? $" - {service.Clinic?.Name}" : "")
+                </option>
+            }
+        </select>
+        <span asp-validation-for="ServiceTypeId" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Date" class="form-label"></label>
+        <input asp-for="Date" class="form-control" data-slot-date
+               min="@Model.MinDate.ToString("yyyy-MM-dd")" max="@Model.MaxDate.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="Date" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8 mb-3">
+        <label asp-for="VeterinarianId" class="form-label"></label>
+        <select asp-for="VeterinarianId" class="form-select" data-slot-vet data-selected="@Model.VeterinarianId">
+            <option value="">Önce hizmet ve tarih seçin</option>
+        </select>
+        <span asp-validation-for="VeterinarianId" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="Time" class="form-label"></label>
+        <select asp-for="Time" class="form-select" data-slot-time data-selected="@Model.Time?.ToString("HH:mm")">
+            <option value="">Saat seçin</option>
+        </select>
+        <span asp-validation-for="Time" class="text-danger small"></span>
+    </div>
+</div>
+<p class="form-text mt-0" data-slot-message role="status" aria-live="polite"></p>
+
+<div class="mb-4">
+    <label asp-for="OwnerNote" class="form-label"></label>
+    <textarea asp-for="OwnerNote" class="form-control" rows="2" placeholder="Şikâyet, belirti veya hekimin bilmesi gerekenler"></textarea>
+    <span asp-validation-for="OwnerNote" class="text-danger small"></span>
+</div>

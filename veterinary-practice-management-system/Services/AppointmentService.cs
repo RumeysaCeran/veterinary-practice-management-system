@@ -28,7 +28,8 @@ public class AppointmentService : IAppointmentService
     /// <summary>Kliniğin yerel saati. Randevular saat dilimi olmadan, yerel saatle saklanır.</summary>
     private DateTime Now => DateTime.SpecifyKind(_timeProvider.GetLocalNow().DateTime, DateTimeKind.Unspecified);
 
-    public async Task<ServiceResult<AvailableSlotsResult>> GetAvailableSlotsAsync(int serviceTypeId, DateOnly date, int? veterinarianId = null)
+    public async Task<ServiceResult<AvailableSlotsResult>> GetAvailableSlotsAsync(
+        int serviceTypeId, DateOnly date, int? veterinarianId = null, int? excludedAppointmentId = null)
     {
         var today = DateOnly.FromDateTime(Now);
         if (date < today)
@@ -73,6 +74,7 @@ public class AppointmentService : IAppointmentService
         var busy = await _context.Appointments
             .AsNoTracking()
             .Where(a => vetIds.Contains(a.VeterinarianId)
+                        && a.Id != excludedAppointmentId
                         && BlockingStatuses.Contains(a.Status)
                         && a.StartTime < dayEnd
                         && a.EndTime > dayStart)
@@ -277,6 +279,18 @@ public class AppointmentService : IAppointmentService
 
         await _context.SaveChangesAsync();
         return ServiceResult<Appointment>.Ok(appointment);
+    }
+
+    public async Task<List<Appointment>> GetForOwnerAsync(string ownerId)
+    {
+        return await _context.Appointments
+            .AsNoTracking()
+            .Include(a => a.Pet)
+            .Include(a => a.Veterinarian)
+            .Include(a => a.ServiceType)
+            .Where(a => a.Pet!.OwnerId == ownerId)
+            .OrderByDescending(a => a.StartTime)
+            .ToListAsync();
     }
 
     public async Task<Appointment?> GetByIdAsync(int id, AppointmentActor actor)

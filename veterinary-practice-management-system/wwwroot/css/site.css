@@ -309,6 +309,20 @@ a:focus-visible,
   padding: 0.3rem 0.65rem;
 }
 
+.slot {
+  display: inline-block;
+}
+
+.slot-link {
+  text-decoration: none;
+}
+
+.slot-link:hover,
+.slot-link:focus-visible {
+  background-color: var(--karne-blue);
+  color: #fff;
+}
+
 /* Admin paneli yan menüsü */
 .admin-nav {
   display: flex;

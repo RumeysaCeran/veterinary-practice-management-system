@@ -1,0 +1,31 @@
+@model IEnumerable<Appointment>
+
+<div class="table-responsive">
+    <table class="table record-table align-middle">
+        <thead>
+            <tr>
+                <th scope="col">Tarih ve saat</th>
+                <th scope="col">Hayvan</th>
+                <th scope="col">Hizmet</th>
+                <th scope="col">Hekim</th>
+                <th scope="col">Durum</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var appointment in Model)
+            {
+                <tr>
+                    <td class="text-nowrap">
+                        <a asp-controller="Appointments" asp-action="Details" asp-route-id="@appointment.Id">
+                            @appointment.StartTime.ToString("dd.MM.yyyy HH:mm")
+                        </a>
+                    </td>
+                    <td>@appointment.Pet?.Name</td>
+                    <td>@appointment.ServiceType?.Name</td>
+                    <td>@appointment.Veterinarian?.FullName</td>
+                    <td><partial name="_AppointmentStatusBadge" model="appointment.Status" /></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

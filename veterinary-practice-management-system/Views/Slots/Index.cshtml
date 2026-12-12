@@ -2,6 +2,8 @@
 @{
     ViewData["Title"] = "Uygun Saatler";
     var showClinic = Model.Services.Select(s => s.ClinicId).Distinct().Count() > 1;
+    // Saatler; giriş yapmamış ziyaretçi ve üye için randevu bağlantısıdır (girişsiz ziyaretçi önce giriş sayfasına gider).
+    var canBook = User.Identity?.IsAuthenticated != true || User.IsInRole(RoleNames.Member);
 }
 
 <h1 class="page-title">Uygun Saatler</h1>
@@ -43,7 +45,7 @@
     </h2>
     <p class="text-muted">
         Süre @result.ServiceType.DurationMinutes dakika, ücret @result.ServiceType.Price.ToString("N2") ₺.
-        Saatler randevunun başlangıcıdır.
+        Saatler randevunun başlangıcıdır.@(canBook ? " Randevu almak için saate tıklayın." : "")
     </p>
 
     @if (result.Message is not null)
@@ -58,7 +60,19 @@
             <ul class="slot-list">
                 @foreach (var start in vet.StartTimes)
                 {
-                    <li class="slot">@start.ToString("HH:mm")</li>
+                    <li>
+                        @if (canBook)
+                        {
+                            <a class="slot slot-link" asp-controller="Appointments" asp-action="Create"
+                               asp-route-serviceTypeId="@result.ServiceType.Id" asp-route-date="@result.Date.ToString("yyyy-MM-dd")"
+                               asp-route-veterinarianId="@vet.VeterinarianId" asp-route-time="@start.ToString("HH:mm")"
+                               aria-label="@vet.VeterinarianName, @start.ToString("HH:mm") için randevu al">@start.ToString("HH:mm")</a>
+                        }
+                        else
+                        {
+                            <span class="slot">@start.ToString("HH:mm")</span>
+                        }
+                    </li>
                 }
             </ul>
         </section>

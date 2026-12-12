@@ -1,0 +1,26 @@
+@model AppointmentFormModel
+@{
+    ViewData["Title"] = "Randevuyu Değiştir";
+}
+
+<h1 class="page-title mb-4">Randevuyu Değiştir</h1>
+<p class="alert alert-info">Değiştirilen randevu yeniden hekim onayına gider.</p>
+
+@if (Model.Pets.Count == 0)
+{
+    <p>Randevu alabilmek için önce <a asp-controller="Pets" asp-action="Create">evcil hayvanınızı ekleyin</a>.</p>
+}
+else
+{
+    <form asp-action="Edit" method="post" class="reading-width" data-slot-form
+          data-slots-url="@Url.Action("AvailableSlots")" data-appointment-id="@Model.AppointmentId">
+        <partial name="_Form" />
+        <button type="submit" class="btn btn-primary">Değişikliği Gönder</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.AppointmentId">Vazgeç</a>
+    </form>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/appointment-form.js" asp-append-version="true"></script>
+}

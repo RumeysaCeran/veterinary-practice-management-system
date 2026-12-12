@@ -32,6 +32,11 @@ public class PetService : IPetService
             .AsNoTracking()
             .Include(p => p.Vaccinations)
             .ThenInclude(v => v.Veterinarian)
+            .Include(p => p.Appointments)
+            .ThenInclude(a => a.ServiceType)
+            .Include(p => p.Appointments)
+            .ThenInclude(a => a.Veterinarian)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(p => p.Id == id && p.OwnerId == ownerId);
     }
 

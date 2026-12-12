@@ -1,0 +1,13 @@
+@* Randevu durumunu renkli etiketle gösterir. Üye, hekim ve admin sayfalarında ortak kullanılır. *@
+@model AppointmentStatus
+@{
+    var css = Model switch
+    {
+        AppointmentStatus.Pending => "text-bg-warning",
+        AppointmentStatus.Approved => "text-bg-success",
+        AppointmentStatus.Rejected => "text-bg-danger",
+        AppointmentStatus.Completed => "text-bg-primary",
+        _ => "text-bg-secondary"
+    };
+}
+<span class="badge @css">@Model.GetDisplayName()</span>

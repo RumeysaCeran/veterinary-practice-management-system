@@ -30,4 +30,17 @@
 
 <partial name="_VaccinationRecords" model="VaccinationSchedule.Build(Model, today)" />
 
+<div class="page-head mt-4">
+    <h2 class="h5 mb-0">Randevular</h2>
+    <a class="btn btn-sm btn-outline-primary" asp-controller="Appointments" asp-action="Create" asp-route-petId="@Model.Id">Randevu Al</a>
+</div>
+@if (Model.Appointments.Count == 0)
+{
+    <p>Henüz randevu yok.</p>
+}
+else
+{
+    <partial name="~/Views/Appointments/_AppointmentTable.cshtml" model="Model.Appointments.OrderByDescending(a => a.StartTime)" />
+}
+
 <a asp-action="Index">Hayvanlarıma dön</a>

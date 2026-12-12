@@ -14,8 +14,12 @@ public interface IAppointmentService
     /// <summary>En fazla bu kadar gün sonrasına randevu alınabilir.</summary>
     const int MaxDaysAhead = 60;
 
-    /// <summary>Seçilen gün, hizmeti verebilen hekimlerin boş başlangıç saatleri.</summary>
-    Task<ServiceResult<AvailableSlotsResult>> GetAvailableSlotsAsync(int serviceTypeId, DateOnly date, int? veterinarianId = null);
+    /// <summary>
+    /// Seçilen gün, hizmeti verebilen hekimlerin boş başlangıç saatleri.
+    /// excludedAppointmentId: randevu değiştirilirken o randevunun kendi saati boş sayılır.
+    /// </summary>
+    Task<ServiceResult<AvailableSlotsResult>> GetAvailableSlotsAsync(
+        int serviceTypeId, DateOnly date, int? veterinarianId = null, int? excludedAppointmentId = null);
 
     /// <summary>Randevuyu "Bekliyor" durumunda oluşturur; uygun değilse nedenini açıklar.</summary>
     Task<ServiceResult<Appointment>> CreateAsync(AppointmentRequest request, string ownerId);
@@ -25,6 +29,9 @@ public interface IAppointmentService
 
     /// <summary>Onaylama, reddetme, tamamlama ve iptal. Kimin neyi yapabileceği actor'a göre denetlenir.</summary>
     Task<ServiceResult<Appointment>> ChangeStatusAsync(int id, AppointmentStatus newStatus, AppointmentActor actor, string? reason = null);
+
+    /// <summary>Üyenin tüm hayvanlarının randevuları, en yeniden eskiye.</summary>
+    Task<List<Appointment>> GetForOwnerAsync(string ownerId);
 
     /// <summary>Randevuyu, işlemi yapan kişi görebiliyorsa döndürür; göremiyorsa null.</summary>
     Task<Appointment?> GetByIdAsync(int id, AppointmentActor actor);

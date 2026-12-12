@@ -1,0 +1,55 @@
+@model VetAppointmentListViewModel
+@{
+    ViewData["Title"] = "Randevularım";
+    var today = DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd");
+}
+
+<div class="page-head">
+    <h1 class="page-title">Randevularım</h1>
+    <a asp-controller="Home" asp-action="Index">Hekim paneline dön</a>
+</div>
+
+<nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Hazır filtreler">
+    <a class="btn btn-sm btn-outline-primary" asp-route-status="Pending" asp-route-from="@today">Onay bekleyenler</a>
+    <a class="btn btn-sm btn-outline-primary" asp-route-from="@today" asp-route-to="@today">Bugün</a>
+    <a class="btn btn-sm btn-outline-primary" asp-route-status="Completed">Tamamlananlar</a>
+    <a class="btn btn-sm btn-outline-primary" asp-route-from="@today">Yaklaşanlar</a>
+    <a class="btn btn-sm btn-outline-primary" asp-action="Index">Tümü</a>
+</nav>
+
+<form method="get" class="row g-2 align-items-end mb-4">
+    <div class="col-sm-4 col-md-3">
+        <label for="status" class="form-label">Durum</label>
+        <select id="status" name="status" class="form-select" asp-items="Html.GetEnumSelectList<AppointmentStatus>()">
+            <option value="">Tümü</option>
+        </select>
+    </div>
+    <div class="col-sm-4 col-md-3">
+        <label for="from" class="form-label">Başlangıç</label>
+        <input id="from" name="from" type="date" class="form-control" value="@Model.From?.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="col-sm-4 col-md-3">
+        <label for="to" class="form-label">Bitiş</label>
+        <input id="to" name="to" type="date" class="form-control" value="@Model.To?.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="col-md-3">
+        <button type="submit" class="btn btn-primary w-100">Filtrele</button>
+    </div>
+</form>
+
+@if (Model.Appointments.Count == 0)
+{
+    <p>Bu ölçütlere uyan randevu yok.</p>
+}
+else
+{
+    <p class="text-muted">@Model.Appointments.Count randevu</p>
+    <partial name="_VetAppointmentTable" model="Model.Appointments" />
+}
+
+@section Scripts {
+    <script>
+        // Seçili durum filtresini listede işaretli göster.
+        document.getElementById("status").value = "@(Model.Status.HasValue ? ((int)Model.Status.Value).ToString() : "")";
+    </script>
+}

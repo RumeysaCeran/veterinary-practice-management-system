@@ -1,0 +1,5 @@
+@model Appointment
+<p class="mb-4">
+    <strong>@Model.Pet?.Name</strong> (@Model.Pet?.Owner?.FullName),
+    @Model.StartTime.ToString("d MMMM yyyy dddd, HH:mm"), @Model.ServiceType?.Name
+</p>

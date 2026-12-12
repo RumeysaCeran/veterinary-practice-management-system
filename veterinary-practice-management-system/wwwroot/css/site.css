@@ -108,6 +108,11 @@ a:focus-visible,
   font-variant-numeric: tabular-nums;
 }
 
+/* Tablo başlığındaki gizli (ekran okuyucu) metin, kaydırılabilen tablo kutusunun dışına taşmasın. */
+.table-responsive {
+  position: relative;
+}
+
 .record-table thead th {
   background-color: var(--page-tint);
 }

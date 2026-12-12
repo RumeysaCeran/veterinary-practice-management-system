@@ -1,0 +1,42 @@
+@* Hekim panelindeki randevu tablosu: saat, hayvan, sahip, hizmet ve durum. *@
+@model IEnumerable<Appointment>
+@{
+    var showDate = ViewData["ShowDate"] as bool? ?? true;
+}
+
+<div class="table-responsive">
+    <table class="table record-table align-middle">
+        <thead>
+            <tr>
+                <th scope="col">@(showDate ? "Tarih ve saat" : "Saat")</th>
+                <th scope="col">Hayvan</th>
+                <th scope="col">Sahibi</th>
+                <th scope="col">Hizmet</th>
+                <th scope="col">Durum</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var appointment in Model)
+            {
+                <tr>
+                    <td class="text-nowrap">
+                        <a asp-area="Vet" asp-controller="Appointments" asp-action="Details" asp-route-id="@appointment.Id">
+                            @(showDate ? appointment.StartTime.ToString("dd.MM.yyyy HH:mm") : appointment.StartTime.ToString("HH:mm"))
+                            - @appointment.EndTime.ToString("HH:mm")
+                        </a>
+                    </td>
+                    <td>@appointment.Pet?.Name <span class="text-muted small">(@appointment.Pet?.Species.GetDisplayName())</span></td>
+                    <td>@appointment.Pet?.Owner?.FullName</td>
+                    <td>@appointment.ServiceType?.Name</td>
+                    <td>
+                        <partial name="_AppointmentStatusBadge" model="appointment.Status" />
+                        @if (appointment.Status == AppointmentStatus.Completed && appointment.ExaminationNote is null)
+                        {
+                            <span class="badge text-bg-light border">Not bekliyor</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

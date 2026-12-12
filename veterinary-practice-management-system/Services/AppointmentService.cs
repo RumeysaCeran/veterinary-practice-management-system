@@ -238,6 +238,11 @@ public class AppointmentService : IAppointmentService
             return ServiceResult<Appointment>.NotFound("Randevu bulunamadı.");
         }
 
+        if (!await IsActiveStaffAsync(actor))
+        {
+            return ServiceResult<Appointment>.Forbidden("Hekim hesabınız pasif olduğu için işlem yapamazsınız.");
+        }
+
         var isOwner = appointment.Pet!.OwnerId == actor.UserId;
         var isStaff = actor.IsAdmin || actor.VeterinarianId == appointment.VeterinarianId;
         var current = appointment.Status;
@@ -293,11 +298,103 @@ public class AppointmentService : IAppointmentService
             .ToListAsync();
     }
 
+    public async Task<List<Appointment>> GetForVeterinarianAsync(
+        int veterinarianId, AppointmentStatus? status = null, DateOnly? from = null, DateOnly? to = null)
+    {
+        var query = _context.Appointments
+            .AsNoTracking()
+            .Include(a => a.Pet!.Owner)
+            .Include(a => a.ServiceType)
+            .Include(a => a.ExaminationNote)
+            .Where(a => a.VeterinarianId == veterinarianId);
+
+        if (status.HasValue)
+        {
+            query = query.Where(a => a.Status == status.Value);
+        }
+
+        if (from.HasValue)
+        {
+            var start = from.Value.ToDateTime(TimeOnly.MinValue);
+            query = query.Where(a => a.StartTime >= start);
+        }
+
+        if (to.HasValue)
+        {
+            // "to" günü dahildir: ertesi günün başından önceki randevular.
+            var end = to.Value.AddDays(1).ToDateTime(TimeOnly.MinValue);
+            query = query.Where(a => a.StartTime < end);
+        }
+
+        return await query.OrderBy(a => a.StartTime).ToListAsync();
+    }
+
+    public async Task<ServiceResult<ExaminationNote>> SaveExaminationNoteAsync(int appointmentId, ExaminationNote note, AppointmentActor actor)
+    {
+        var appointment = await _context.Appointments
+            .Include(a => a.Pet)
+            .Include(a => a.ExaminationNote)
+            .FirstOrDefaultAsync(a => a.Id == appointmentId);
+
+        if (appointment is null || !CanView(appointment, actor))
+        {
+            return ServiceResult<ExaminationNote>.NotFound("Randevu bulunamadı.");
+        }
+
+        if (!(actor.IsAdmin || actor.VeterinarianId == appointment.VeterinarianId) || !await IsActiveStaffAsync(actor))
+        {
+            return ServiceResult<ExaminationNote>.Forbidden("Muayene notunu yalnızca randevunun hekimi girebilir.");
+        }
+
+        if (appointment.Status != AppointmentStatus.Completed)
+        {
+            return ServiceResult<ExaminationNote>.Fail("Muayene notu yalnızca tamamlanan randevular için girilebilir.");
+        }
+
+        var findings = note.Findings?.Trim();
+        if (string.IsNullOrEmpty(findings))
+        {
+            return ServiceResult<ExaminationNote>.Fail("Muayene bulguları yazılmalıdır.");
+        }
+
+        if (note.MeasuredWeight is <= 0 or > 1000)
+        {
+            return ServiceResult<ExaminationNote>.Fail("Ölçülen kilo 0,01 ile 1000 kg arasında olmalıdır.");
+        }
+
+        // Randevu başına tek not: varsa güncellenir, yoksa eklenir.
+        var entity = appointment.ExaminationNote;
+        if (entity is null)
+        {
+            entity = new ExaminationNote { AppointmentId = appointment.Id, CreatedAt = DateTime.UtcNow };
+            _context.ExaminationNotes.Add(entity);
+        }
+        else
+        {
+            entity.UpdatedAt = DateTime.UtcNow;
+        }
+
+        entity.Findings = findings;
+        entity.Diagnosis = Clean(note.Diagnosis);
+        entity.Treatment = Clean(note.Treatment);
+        entity.Recommendations = Clean(note.Recommendations);
+        entity.MeasuredWeight = note.MeasuredWeight;
+
+        // Muayenede ölçülen kilo, hayvanın kayıtlı kilosunu da günceller.
+        if (note.MeasuredWeight.HasValue)
+        {
+            appointment.Pet!.Weight = note.MeasuredWeight.Value;
+        }
+
+        await _context.SaveChangesAsync();
+        return ServiceResult<ExaminationNote>.Ok(entity);
+    }
+
     public async Task<Appointment?> GetByIdAsync(int id, AppointmentActor actor)
     {
         var appointment = await _context.Appointments
             .AsNoTracking()
-            .Include(a => a.Pet)
+            .Include(a => a.Pet!.Owner)
             .Include(a => a.Veterinarian)
             .Include(a => a.ServiceType!.Clinic)
             .Include(a => a.ExaminationNote)
@@ -305,6 +402,22 @@ public class AppointmentService : IAppointmentService
 
         return appointment is not null && CanView(appointment, actor) ? appointment : null;
     }
+
+    /// <summary>
+    /// Hekim olarak işlem yapılıyorsa hekim kaydı aktif olmalıdır. Sahip ve Admin için her zaman true.
+    /// Kural serviste olduğu için API ve MCP de pasif hekimin işlem yapmasını engeller.
+    /// </summary>
+    private async Task<bool> IsActiveStaffAsync(AppointmentActor actor)
+    {
+        if (actor.IsAdmin || actor.VeterinarianId is null)
+        {
+            return true;
+        }
+
+        return await _context.Veterinarians.AnyAsync(v => v.Id == actor.VeterinarianId && v.IsActive);
+    }
+
+    private static string? Clean(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
     /// <summary>Sahip kendi hayvanının, hekim kendi randevusunu, admin hepsini görür.</summary>
     private static bool CanView(Appointment appointment, AppointmentActor actor) =>

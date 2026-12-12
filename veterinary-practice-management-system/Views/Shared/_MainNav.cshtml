@@ -21,6 +21,12 @@
             <a class="nav-link" asp-area="" asp-controller="Vaccinations" asp-action="Index">Aşı Takvimi</a>
         </li>
     }
+    @if (User.IsInRole(RoleNames.Veterinarian))
+    {
+        <li class="nav-item">
+            <a class="nav-link" asp-area="Vet" asp-controller="Home" asp-action="Index">Hekim Paneli</a>
+        </li>
+    }
     @if (User.IsInRole(RoleNames.Admin))
     {
         <li class="nav-item">

@@ -137,6 +137,129 @@ public class VaccinationService : IVaccinationService
         return ServiceResult<Vaccination>.Ok(existing);
     }
 
+    public async Task<VaccinationSchedule?> GetScheduleForVeterinarianAsync(int petId, int veterinarianId)
+    {
+        if (!await IsPatientAsync(petId, veterinarianId))
+        {
+            return null;
+        }
+
+        var pet = await _context.Pets
+            .AsNoTracking()
+            .Include(p => p.Vaccinations)
+            .ThenInclude(v => v.Veterinarian)
+            .FirstOrDefaultAsync(p => p.Id == petId);
+
+        return pet is null ? null : VaccinationSchedule.Build(pet, Today);
+    }
+
+    public async Task<Vaccination?> GetForVeterinarianAsync(int id, int veterinarianId)
+    {
+        return await _context.Vaccinations
+            .AsNoTracking()
+            .Include(v => v.Pet)
+            .FirstOrDefaultAsync(v => v.Id == id && v.VeterinarianId == veterinarianId);
+    }
+
+    public async Task<ServiceResult<Vaccination>> CreateByVeterinarianAsync(Vaccination vaccination, int veterinarianId)
+    {
+        if (!await IsActiveVeterinarianAsync(veterinarianId))
+        {
+            return ServiceResult<Vaccination>.Forbidden("Hekim hesabınız pasif olduğu için işlem yapamazsınız.");
+        }
+
+        var pet = await _context.Pets.AsNoTracking().FirstOrDefaultAsync(p => p.Id == vaccination.PetId);
+        if (pet is null || !await IsPatientAsync(pet.Id, veterinarianId))
+        {
+            return ServiceResult<Vaccination>.NotFound("Evcil hayvan bulunamadı.");
+        }
+
+        Normalize(vaccination);
+        var validation = Validate(vaccination, pet);
+        if (!validation.Succeeded)
+        {
+            return ServiceResult<Vaccination>.Fail(validation.ErrorMessage!);
+        }
+
+        var entity = new Vaccination
+        {
+            PetId = pet.Id,
+            VaccineName = vaccination.VaccineName,
+            AdministeredDate = vaccination.AdministeredDate,
+            NextDueDate = vaccination.NextDueDate,
+            Notes = vaccination.Notes,
+            VeterinarianId = veterinarianId
+        };
+
+        _context.Vaccinations.Add(entity);
+        await _context.SaveChangesAsync();
+        return ServiceResult<Vaccination>.Ok(entity);
+    }
+
+    public async Task<ServiceResult<Vaccination>> UpdateByVeterinarianAsync(Vaccination vaccination, int veterinarianId)
+    {
+        if (!await IsActiveVeterinarianAsync(veterinarianId))
+        {
+            return ServiceResult<Vaccination>.Forbidden("Hekim hesabınız pasif olduğu için işlem yapamazsınız.");
+        }
+
+        var existing = await _context.Vaccinations
+            .Include(v => v.Pet)
+            .FirstOrDefaultAsync(v => v.Id == vaccination.Id && v.VeterinarianId == veterinarianId);
+
+        if (existing is null)
+        {
+            return ServiceResult<Vaccination>.NotFound("Aşı kaydı bulunamadı.");
+        }
+
+        Normalize(vaccination);
+        var validation = Validate(vaccination, existing.Pet!);
+        if (!validation.Succeeded)
+        {
+            return ServiceResult<Vaccination>.Fail(validation.ErrorMessage!);
+        }
+
+        existing.VaccineName = vaccination.VaccineName;
+        existing.AdministeredDate = vaccination.AdministeredDate;
+        existing.NextDueDate = vaccination.NextDueDate;
+        existing.Notes = vaccination.Notes;
+
+        await _context.SaveChangesAsync();
+        return ServiceResult<Vaccination>.Ok(existing);
+    }
+
+    public async Task<ServiceResult<Vaccination>> DeleteByVeterinarianAsync(int id, int veterinarianId)
+    {
+        if (!await IsActiveVeterinarianAsync(veterinarianId))
+        {
+            return ServiceResult<Vaccination>.Forbidden("Hekim hesabınız pasif olduğu için işlem yapamazsınız.");
+        }
+
+        var existing = await _context.Vaccinations
+            .FirstOrDefaultAsync(v => v.Id == id && v.VeterinarianId == veterinarianId);
+
+        if (existing is null)
+        {
+            return ServiceResult<Vaccination>.NotFound("Aşı kaydı bulunamadı.");
+        }
+
+        _context.Vaccinations.Remove(existing);
+        await _context.SaveChangesAsync();
+        return ServiceResult<Vaccination>.Ok(existing);
+    }
+
+    /// <summary>Hayvan bu hekimin hastası mı? (Reddedilmemiş ve iptal edilmemiş bir randevusu var mı?)</summary>
+    private Task<bool> IsPatientAsync(int petId, int veterinarianId) =>
+        _context.Appointments.AnyAsync(a =>
+            a.PetId == petId
+            && a.VeterinarianId == veterinarianId
+            && (a.Status == AppointmentStatus.Pending
+                || a.Status == AppointmentStatus.Approved
+                || a.Status == AppointmentStatus.Completed));
+
+    private Task<bool> IsActiveVeterinarianAsync(int veterinarianId) =>
+        _context.Veterinarians.AnyAsync(v => v.Id == veterinarianId && v.IsActive);
+
     /// <summary>Tarih kuralları. Formdaki doğrulamaya ek olarak API ve MCP için de burada denetlenir.</summary>
     private static ServiceResult Validate(Vaccination vaccination, Pet pet)
     {

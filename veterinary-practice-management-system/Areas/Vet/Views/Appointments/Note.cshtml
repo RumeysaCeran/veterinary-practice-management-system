@@ -1,0 +1,44 @@
+@model ExaminationNoteFormModel
+@{
+    ViewData["Title"] = "Muayene Notu";
+    var appointment = (Appointment)ViewData["Appointment"]!;
+}
+
+<h1 class="page-title">Muayene Notu</h1>
+<partial name="_AppointmentSummary" model="appointment" />
+
+<form asp-action="Note" asp-route-id="@appointment.Id" method="post" class="reading-width">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <div class="mb-3">
+        <label asp-for="Findings" class="form-label"></label>
+        <textarea asp-for="Findings" class="form-control" rows="4"></textarea>
+        <span asp-validation-for="Findings" class="text-danger small"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Diagnosis" class="form-label"></label>
+        <textarea asp-for="Diagnosis" class="form-control" rows="2"></textarea>
+        <span asp-validation-for="Diagnosis" class="text-danger small"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Treatment" class="form-label"></label>
+        <textarea asp-for="Treatment" class="form-control" rows="2"></textarea>
+        <span asp-validation-for="Treatment" class="text-danger small"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Recommendations" class="form-label"></label>
+        <textarea asp-for="Recommendations" class="form-control" rows="2"></textarea>
+        <span asp-validation-for="Recommendations" class="text-danger small"></span>
+    </div>
+    <div class="mb-4">
+        <label asp-for="MeasuredWeight" class="form-label"></label>
+        <input asp-for="MeasuredWeight" class="form-control" inputmode="decimal" style="max-width: 12rem" />
+        <div class="form-text">Girilirse hayvanın kayıtlı kilosu da güncellenir. Kayıtlı kilo: @appointment.Pet?.Weight.ToString("0.##") kg</div>
+        <span asp-validation-for="MeasuredWeight" class="text-danger small"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Muayene Notunu Kaydet</button>
+    <a class="btn btn-link" asp-action="Details" asp-route-id="@appointment.Id">Vazgeç</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

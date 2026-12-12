@@ -1,0 +1,156 @@
+@model VetAppointmentDetailsViewModel
+@{
+    var a = Model.Appointment;
+    var pet = a.Pet!;
+    ViewData["Title"] = $"Randevu: {pet.Name}";
+    var today = DateOnly.FromDateTime(Model.Now);
+}
+
+<div class="page-head">
+    <h1 class="page-title">@pet.Name <span class="fs-6 align-middle"><partial name="_AppointmentStatusBadge" model="a.Status" /></span></h1>
+    <a asp-action="Index">Randevu listesine dön</a>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    @if (Model.CanApprove)
+    {
+        <form asp-action="Approve" asp-route-id="@a.Id" method="post">
+            <button type="submit" class="btn btn-success">Onayla</button>
+        </form>
+    }
+    @if (Model.CanReject)
+    {
+        <a class="btn btn-outline-danger" asp-action="Reject" asp-route-id="@a.Id">Reddet</a>
+    }
+    @if (Model.CanComplete)
+    {
+        <form asp-action="Complete" asp-route-id="@a.Id" method="post">
+            <button type="submit" class="btn btn-primary">Tamamlandı Olarak İşaretle</button>
+        </form>
+    }
+    @if (Model.CanWriteNote)
+    {
+        <a class="btn btn-primary" asp-action="Note" asp-route-id="@a.Id">
+            @(a.ExaminationNote is null ? "Muayene Notu Gir" : "Muayene Notunu Düzenle")
+        </a>
+    }
+    @if (a.Status is AppointmentStatus.Approved or AppointmentStatus.Completed)
+    {
+        <a class="btn btn-outline-primary" asp-controller="Vaccinations" asp-action="Create" asp-route-appointmentId="@a.Id">Aşı Kaydı Ekle</a>
+    }
+</div>
+
+@if (a.Status == AppointmentStatus.Pending && !Model.CanApprove)
+{
+    <p class="alert alert-warning">Randevu saati geçtiği için onaylanamaz; reddedebilirsiniz.</p>
+}
+@if (a.Status == AppointmentStatus.Approved && !Model.CanComplete)
+{
+    <p class="text-muted">Randevu saati geldiğinde "Tamamlandı" olarak işaretleyip muayene notu girebilirsiniz.</p>
+}
+@if (a.Status == AppointmentStatus.Rejected)
+{
+    <p class="alert alert-danger">Red gerekçesi: @a.RejectionReason</p>
+}
+
+<div class="row gy-4 gx-lg-5">
+    <div class="col-lg-6">
+        <h2 class="h5">Randevu</h2>
+        <dl class="row">
+            <dt class="col-sm-5">Tarih ve saat</dt>
+            <dd class="col-sm-7">@a.StartTime.ToString("d MMMM yyyy dddd, HH:mm") - @a.EndTime.ToString("HH:mm")</dd>
+            <dt class="col-sm-5">Hizmet</dt>
+            <dd class="col-sm-7">@a.ServiceType?.Name (@a.DurationMinutes dk)</dd>
+            <dt class="col-sm-5">Ücret</dt>
+            <dd class="col-sm-7">@a.Price.ToString("N2") ₺</dd>
+            <dt class="col-sm-5">Sahibin notu</dt>
+            <dd class="col-sm-7">@(a.OwnerNote ?? "Not yazılmadı")</dd>
+        </dl>
+    </div>
+    <div class="col-lg-6">
+        <h2 class="h5">Hasta ve sahibi</h2>
+        <dl class="row">
+            <dt class="col-sm-5">Tür, ırk</dt>
+            <dd class="col-sm-7">@pet.Species.GetDisplayName()@(pet.Breed is null ? "" : $", {pet.Breed}"), @pet.Gender.GetDisplayName()</dd>
+            <dt class="col-sm-5">Yaş, kilo</dt>
+            <dd class="col-sm-7">@pet.AgeText(today), @pet.Weight.ToString("0.##") kg</dd>
+            <dt class="col-sm-5">Sağlık notları</dt>
+            <dd class="col-sm-7">@(pet.Notes ?? "Yok")</dd>
+            <dt class="col-sm-5">Sahibi</dt>
+            <dd class="col-sm-7">@pet.Owner?.FullName</dd>
+            <dt class="col-sm-5">Telefon</dt>
+            <dd class="col-sm-7">@(pet.Owner?.PhoneNumber ?? "Girilmedi")</dd>
+        </dl>
+    </div>
+</div>
+
+@if (a.ExaminationNote is { } note)
+{
+    <h2 class="h5 mt-3">Muayene notu</h2>
+    <dl class="row reading-width">
+        <dt class="col-sm-4">Bulgular</dt>
+        <dd class="col-sm-8">@note.Findings</dd>
+        <dt class="col-sm-4">Teşhis</dt>
+        <dd class="col-sm-8">@(note.Diagnosis ?? "-")</dd>
+        <dt class="col-sm-4">Tedavi</dt>
+        <dd class="col-sm-8">@(note.Treatment ?? "-")</dd>
+        <dt class="col-sm-4">Öneriler</dt>
+        <dd class="col-sm-8">@(note.Recommendations ?? "-")</dd>
+        <dt class="col-sm-4">Ölçülen kilo</dt>
+        <dd class="col-sm-8">@(note.MeasuredWeight is { } weight ? $"{weight:0.##} kg" : "-")</dd>
+    </dl>
+}
+
+@if (Model.Vaccinations is { } schedule)
+{
+    <h2 class="h5 mt-3">Aşı karnesi</h2>
+    @foreach (var v in schedule.Overdue)
+    {
+        <div><span class="badge text-bg-danger">Gecikti</span> @v.VaccineName, @v.NextDueDate!.Value.ToString("dd.MM.yyyy")</div>
+    }
+    @foreach (var v in schedule.Upcoming)
+    {
+        <div class="mb-2"><span class="badge text-bg-primary">Yaklaşan</span> @v.VaccineName, @v.NextDueDate!.Value.ToString("dd.MM.yyyy")</div>
+    }
+    @if (schedule.History.Count == 0)
+    {
+        <p>Aşı kaydı yok.</p>
+    }
+    else
+    {
+        <div class="table-responsive mt-2">
+            <table class="table record-table align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Aşı</th>
+                        <th scope="col">Yapıldığı tarih</th>
+                        <th scope="col">Sonraki doz</th>
+                        <th scope="col">Giren</th>
+                        <th scope="col"><span class="visually-hidden">İşlemler</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var v in schedule.History)
+                    {
+                        <tr>
+                            <td>@v.VaccineName</td>
+                            <td>@v.AdministeredDate.ToString("dd.MM.yyyy")</td>
+                            <td>@(v.NextDueDate?.ToString("dd.MM.yyyy") ?? "Tek doz")</td>
+                            <td>@(v.Veterinarian?.FullName ?? "Hayvan sahibi")</td>
+                            <td class="text-end text-nowrap">
+                                @if (v.VeterinarianId == a.VeterinarianId)
+                                {
+                                    <a class="btn btn-sm btn-link" asp-controller="Vaccinations" asp-action="Edit" asp-route-id="@v.Id" asp-route-appointmentId="@a.Id">Düzenle</a>
+                                    <form asp-controller="Vaccinations" asp-action="Delete" asp-route-id="@v.Id" asp-route-appointmentId="@a.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-link text-danger" aria-label="@v.VaccineName kaydını sil">Sil</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="form-text">Yalnızca sizin girdiğiniz kayıtları değiştirebilirsiniz.</p>
+    }
+}

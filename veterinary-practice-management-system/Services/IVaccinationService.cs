@@ -18,4 +18,13 @@ public interface IVaccinationService
     Task<ServiceResult<Vaccination>> CreateAsync(Vaccination vaccination, string ownerId);
     Task<ServiceResult<Vaccination>> UpdateAsync(Vaccination vaccination, string ownerId);
     Task<ServiceResult<Vaccination>> DeleteAsync(int id, string ownerId);
+
+    // Hekim işlemleri: hekim yalnızca kendisinden randevu almış hayvanların karnesini görür,
+    // aşı ekler ve yalnızca kendi girdiği kayıtları değiştirir.
+
+    Task<VaccinationSchedule?> GetScheduleForVeterinarianAsync(int petId, int veterinarianId);
+    Task<Vaccination?> GetForVeterinarianAsync(int id, int veterinarianId);
+    Task<ServiceResult<Vaccination>> CreateByVeterinarianAsync(Vaccination vaccination, int veterinarianId);
+    Task<ServiceResult<Vaccination>> UpdateByVeterinarianAsync(Vaccination vaccination, int veterinarianId);
+    Task<ServiceResult<Vaccination>> DeleteByVeterinarianAsync(int id, int veterinarianId);
 }

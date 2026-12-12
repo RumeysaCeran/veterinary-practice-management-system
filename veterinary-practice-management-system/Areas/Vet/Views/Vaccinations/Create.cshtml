@@ -1,0 +1,19 @@
+@model VaccinationFormModel
+@{
+    ViewData["Title"] = "Aşı Kaydı Ekle";
+    var appointmentId = ViewData["AppointmentId"];
+}
+
+<h1 class="page-title">Aşı Kaydı Ekle</h1>
+<p class="mb-4">@Model.PetName</p>
+
+<form asp-action="Create" asp-route-appointmentId="@appointmentId" method="post" class="reading-width">
+    <partial name="~/Views/Vaccinations/_Form.cshtml" />
+    <button type="submit" class="btn btn-primary">Aşı Kaydını Ekle</button>
+    <a class="btn btn-link" asp-controller="Appointments" asp-action="Details" asp-route-id="@appointmentId">Vazgeç</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/time-range.js" asp-append-version="true"></script>
+}

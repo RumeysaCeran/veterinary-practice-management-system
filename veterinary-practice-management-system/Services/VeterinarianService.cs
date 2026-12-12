@@ -58,6 +58,14 @@ public class VeterinarianService : IVeterinarianService
             .FirstOrDefaultAsync(v => v.Id == id);
     }
 
+    public async Task<Veterinarian?> GetByUserIdAsync(string userId)
+    {
+        return await _context.Veterinarians
+            .AsNoTracking()
+            .Include(v => v.Clinic)
+            .FirstOrDefaultAsync(v => v.UserId == userId);
+    }
+
     public async Task<ServiceResult<Veterinarian>> CreateAsync(
         Veterinarian veterinarian,
         IEnumerable<int> specialtyIds,

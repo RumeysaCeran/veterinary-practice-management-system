@@ -33,6 +33,15 @@ public interface IAppointmentService
     /// <summary>Üyenin tüm hayvanlarının randevuları, en yeniden eskiye.</summary>
     Task<List<Appointment>> GetForOwnerAsync(string ownerId);
 
+    /// <summary>Hekimin randevuları; isteğe bağlı durum ve tarih aralığı (dahil) filtresiyle, saat sırasıyla.</summary>
+    Task<List<Appointment>> GetForVeterinarianAsync(int veterinarianId, AppointmentStatus? status = null, DateOnly? from = null, DateOnly? to = null);
+
+    /// <summary>
+    /// Tamamlanan randevunun muayene notunu ekler veya günceller (randevu başına bir not).
+    /// Yalnızca randevunun hekimi veya Admin yapabilir.
+    /// </summary>
+    Task<ServiceResult<ExaminationNote>> SaveExaminationNoteAsync(int appointmentId, ExaminationNote note, AppointmentActor actor);
+
     /// <summary>Randevuyu, işlemi yapan kişi görebiliyorsa döndürür; göremiyorsa null.</summary>
     Task<Appointment?> GetByIdAsync(int id, AppointmentActor actor);
 }

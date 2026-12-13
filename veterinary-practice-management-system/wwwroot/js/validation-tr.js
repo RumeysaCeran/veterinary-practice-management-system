@@ -11,6 +11,10 @@
         return this.optional(element) || decimalPattern.test(value.trim());
     };
 
+    // Alan odaktan çıkınca doğrulama yapılmaz; hatalı alan yazarken düzelir.
+    // Aksi hâlde hata mesajı tam "Kaydet"e tıklarken kaybolur, düğme yukarı kayar ve ilk tıklama boşa gider.
+    $.validator.setDefaults({ onfocusout: false });
+
     // Sunucudan gelen data-val-* mesajı olmayan kurallar (ör. date alanındaki max) için Türkçe varsayılanlar.
     $.extend($.validator.messages, {
         required: "Bu alan zorunludur.",

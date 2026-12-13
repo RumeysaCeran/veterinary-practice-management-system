@@ -1,10 +1,10 @@
+using VeterinaryPracticeManagementSystem.Services;
+
 namespace VeterinaryPracticeManagementSystem.Areas.Admin.Models;
 
-/// <summary>Admin panelinin giriş sayfasındaki kayıt sayıları.</summary>
+/// <summary>Admin panelinin giriş sayfası.</summary>
 public class AdminHomeViewModel
 {
-    public int ClinicCount { get; init; }
-    public int VeterinarianCount { get; init; }
-    public int ServiceTypeCount { get; init; }
-    public int SpecialtyCount { get; init; }
+    public required AdminDashboardSummary Summary { get; init; }
+    public required DateOnly Today { get; init; }
 }

@@ -1,0 +1,55 @@
+@model AdminAppointmentListViewModel
+@{
+    ViewData["Title"] = "Randevular";
+}
+
+<h1 class="page-title">Randevular</h1>
+
+<form method="get" class="row g-2 align-items-end mb-4">
+    <div class="col-md-4 col-xl-3">
+        <label for="search" class="form-label">Ara</label>
+        <input id="search" name="search" class="form-control" value="@Model.Search" placeholder="Hayvan, sahip veya e-posta" />
+    </div>
+    <div class="col-md-4 col-xl-2">
+        <label for="status" class="form-label">Durum</label>
+        <select id="status" name="status" class="form-select">
+            <option value="">Tümü</option>
+            @foreach (var status in Enum.GetValues<AppointmentStatus>())
+            {
+                <option value="@status" selected="@(status == Model.Status)">@status.GetDisplayName()</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-4 col-xl-3">
+        <label for="veterinarianId" class="form-label">Hekim</label>
+        <select id="veterinarianId" name="veterinarianId" class="form-select">
+            <option value="">Tümü</option>
+            @foreach (var vet in Model.Veterinarians)
+            {
+                <option value="@vet.Id" selected="@(vet.Id == Model.VeterinarianId)">@vet.FullName</option>
+            }
+        </select>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <label for="from" class="form-label">Başlangıç</label>
+        <input id="from" name="from" type="date" class="form-control" value="@Model.From?.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <label for="to" class="form-label">Bitiş</label>
+        <input id="to" name="to" type="date" class="form-control" value="@Model.To?.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="col-md-4 col-xl-12 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Filtrele</button>
+        <a class="btn btn-link" asp-action="Index">Temizle</a>
+    </div>
+</form>
+
+@if (Model.Appointments.Count == 0)
+{
+    <p>Bu ölçütlere uyan randevu yok.</p>
+}
+else
+{
+    <p class="text-muted">@Model.Appointments.Count randevu, toplam @Model.Appointments.Where(a => a.Status == AppointmentStatus.Completed).Sum(a => a.Price).ToString("N2") ₺ tamamlanan ciro</p>
+    <partial name="_AdminAppointmentTable" model="Model.Appointments" />
+}

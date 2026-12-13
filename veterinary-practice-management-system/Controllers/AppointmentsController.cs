@@ -132,7 +132,7 @@ public class AppointmentsController : Controller
         model.AppointmentId = id;
         if (ModelState.IsValid)
         {
-            var result = await _appointmentService.UpdateAsync(id, model.ToRequest(), CurrentUserId);
+            var result = await _appointmentService.UpdateAsync(id, model.ToRequest(), CurrentActor);
             if (result.Succeeded)
             {
                 TempData["SuccessMessage"] = "Randevu değiştirildi ve yeniden hekim onayına gönderildi.";

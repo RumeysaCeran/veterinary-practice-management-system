@@ -4,35 +4,24 @@ using VeterinaryPracticeManagementSystem.Services;
 
 namespace VeterinaryPracticeManagementSystem.Areas.Admin.Controllers;
 
-/// <summary>Admin panelinin giriş sayfası.</summary>
+/// <summary>Admin panelinin giriş sayfası: özet sayılar, bugünün randevuları, onay bekleyenler.</summary>
 public class HomeController : AdminControllerBase
 {
-    private readonly IClinicService _clinicService;
-    private readonly IServiceTypeService _serviceTypeService;
-    private readonly ISpecialtyService _specialtyService;
+    private readonly IAdminDashboardService _dashboardService;
+    private readonly TimeProvider _timeProvider;
 
-    public HomeController(
-        IClinicService clinicService,
-        IServiceTypeService serviceTypeService,
-        ISpecialtyService specialtyService)
+    public HomeController(IAdminDashboardService dashboardService, TimeProvider timeProvider)
     {
-        _clinicService = clinicService;
-        _serviceTypeService = serviceTypeService;
-        _specialtyService = specialtyService;
+        _dashboardService = dashboardService;
+        _timeProvider = timeProvider;
     }
 
     public async Task<IActionResult> Index()
     {
-        var clinics = await _clinicService.GetAllAsync();
-
-        var model = new AdminHomeViewModel
+        return View(new AdminHomeViewModel
         {
-            ClinicCount = clinics.Count,
-            VeterinarianCount = clinics.Sum(c => c.Veterinarians.Count),
-            ServiceTypeCount = (await _serviceTypeService.GetAllAsync()).Count,
-            SpecialtyCount = (await _specialtyService.GetAllAsync()).Count
-        };
-
-        return View(model);
+            Summary = await _dashboardService.GetSummaryAsync(),
+            Today = DateOnly.FromDateTime(_timeProvider.GetLocalNow().DateTime)
+        });
     }
 }

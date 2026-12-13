@@ -59,9 +59,58 @@ public class PetService : IPetService
         return ServiceResult<Pet>.Ok(pet);
     }
 
-    public async Task<ServiceResult<Pet>> UpdateAsync(Pet pet, string ownerId)
+    public Task<ServiceResult<Pet>> UpdateAsync(Pet pet, string ownerId) => UpdateCoreAsync(pet, ownerId);
+
+    public Task<ServiceResult<Pet>> UpdateByAdminAsync(Pet pet) => UpdateCoreAsync(pet, ownerId: null);
+
+    public Task<ServiceResult<Pet>> DeleteAsync(int id, string ownerId) => DeleteCoreAsync(id, ownerId);
+
+    public Task<ServiceResult<Pet>> DeleteByAdminAsync(int id) => DeleteCoreAsync(id, ownerId: null);
+
+    public async Task<List<Pet>> GetAllAsync(string? search = null)
     {
-        var existing = await _context.Pets.FirstOrDefaultAsync(p => p.Id == pet.Id && p.OwnerId == ownerId);
+        var query = _context.Pets
+            .AsNoTracking()
+            .Include(p => p.Owner)
+            .Include(p => p.Vaccinations)
+            .Include(p => p.Appointments)
+            .AsSplitQuery()
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var pattern = $"%{search.Trim()}%";
+            query = query.Where(p =>
+                EF.Functions.ILike(p.Name, pattern)
+                || EF.Functions.ILike(p.Owner!.FirstName + " " + p.Owner.LastName, pattern)
+                || EF.Functions.ILike(p.Owner.Email!, pattern));
+        }
+
+        return await query.OrderBy(p => p.Name).ToListAsync();
+    }
+
+    public async Task<Pet?> GetByIdAsync(int id)
+    {
+        return await _context.Pets
+            .AsNoTracking()
+            .Include(p => p.Owner)
+            .Include(p => p.Vaccinations)
+            .ThenInclude(v => v.Veterinarian)
+            .Include(p => p.Appointments)
+            .ThenInclude(a => a.ServiceType)
+            .Include(p => p.Appointments)
+            .ThenInclude(a => a.Veterinarian)
+            .AsSplitQuery()
+            .FirstOrDefaultAsync(p => p.Id == id);
+    }
+
+    /// <summary>
+    /// Güncellemenin ortak kodu. ownerId verilirse yalnızca o üyenin hayvanı güncellenebilir (üye);
+    /// null ise sahip filtresi yoktur (Admin). Her iki durumda da sahip değişmez.
+    /// </summary>
+    private async Task<ServiceResult<Pet>> UpdateCoreAsync(Pet pet, string? ownerId)
+    {
+        var existing = await _context.Pets.FirstOrDefaultAsync(p => p.Id == pet.Id && (ownerId == null || p.OwnerId == ownerId));
         if (existing is null)
         {
             return ServiceResult<Pet>.NotFound("Evcil hayvan bulunamadı.");
@@ -69,7 +118,8 @@ public class PetService : IPetService
 
         Normalize(pet);
 
-        var validation = await ValidateAsync(pet, ownerId, excludedId: existing.Id);
+        // Aynı ad kuralı, hayvanın gerçek sahibinin diğer hayvanlarına göre denetlenir.
+        var validation = await ValidateAsync(pet, existing.OwnerId, excludedId: existing.Id);
         if (!validation.Succeeded)
         {
             return ServiceResult<Pet>.Fail(validation.ErrorMessage!, validation.ErrorType);
@@ -89,9 +139,9 @@ public class PetService : IPetService
         return ServiceResult<Pet>.Ok(existing);
     }
 
-    public async Task<ServiceResult<Pet>> DeleteAsync(int id, string ownerId)
+    private async Task<ServiceResult<Pet>> DeleteCoreAsync(int id, string? ownerId)
     {
-        var existing = await _context.Pets.FirstOrDefaultAsync(p => p.Id == id && p.OwnerId == ownerId);
+        var existing = await _context.Pets.FirstOrDefaultAsync(p => p.Id == id && (ownerId == null || p.OwnerId == ownerId));
         if (existing is null)
         {
             return ServiceResult<Pet>.NotFound("Evcil hayvan bulunamadı.");
@@ -139,7 +189,7 @@ public class PetService : IPetService
 
         if (names.Any(n => TurkishText.EqualsIgnoreCase(n, pet.Name)))
         {
-            return ServiceResult.Conflict($"'{pet.Name}' adında bir evcil hayvanınız zaten kayıtlı.");
+            return ServiceResult.Conflict($"Bu üyenin '{pet.Name}' adında bir evcil hayvanı zaten kayıtlı.");
         }
 
         return ServiceResult.Ok();

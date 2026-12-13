@@ -1,22 +1,68 @@
 @model AdminHomeViewModel
 @{
     ViewData["Title"] = "Yönetim Paneli";
+    var s = Model.Summary;
+    var today = Model.Today.ToString("yyyy-MM-dd");
 }
 
 <h1 class="page-title">Yönetim Paneli</h1>
-<p class="text-muted">Sistemde kayıtlı tanımların özeti.</p>
+<p class="text-muted">@Model.Today.ToString("d MMMM yyyy dddd")</p>
 
-<table class="table record-table">
-    <thead>
-        <tr>
-            <th scope="col">Tanım</th>
-            <th scope="col" class="text-end">Kayıt sayısı</th>
-        </tr>
-    </thead>
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <a class="summary-tile" asp-controller="Appointments" asp-action="Index" asp-route-status="Pending" asp-route-from="@today">
+            <span class="summary-value">@s.PendingAppointmentCount</span>
+            <span>onay bekleyen randevu</span>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <a class="summary-tile" asp-controller="Appointments" asp-action="Index" asp-route-from="@today" asp-route-to="@today">
+            <span class="summary-value">@s.TodayAppointmentCount</span>
+            <span>bugünkü randevu</span>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <a class="summary-tile" asp-controller="Appointments" asp-action="Index" asp-route-status="Completed">
+            <span class="summary-value">@s.CompletedThisMonthCount</span>
+            <span>bu ay tamamlanan</span>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <a class="summary-tile @(s.OverdueVaccinationCount > 0 ? "summary-tile-alert" : null)" asp-controller="Pets" asp-action="Index">
+            <span class="summary-value">@s.OverdueVaccinationCount</span>
+            <span>geciken aşı dozu</span>
+        </a>
+    </div>
+</div>
+
+<h2 class="h5">Onay bekleyen randevular</h2>
+@if (s.PendingAppointments.Count == 0)
+{
+    <p>Onay bekleyen randevu yok.</p>
+}
+else
+{
+    <partial name="_AdminAppointmentTable" model="s.PendingAppointments" />
+}
+
+<h2 class="h5 mt-4">Bugünün randevuları</h2>
+@if (s.TodaysAppointments.Count == 0)
+{
+    <p>Bugün için randevu yok.</p>
+}
+else
+{
+    <partial name="_AdminAppointmentTable" model="s.TodaysAppointments" />
+}
+
+<h2 class="h5 mt-4">Kayıtlar</h2>
+<table class="table record-table reading-width">
     <tbody>
-        <tr><td><a asp-controller="Clinics" asp-action="Index">Klinik</a></td><td class="text-end">@Model.ClinicCount</td></tr>
-        <tr><td><a asp-controller="Veterinarians" asp-action="Index">Veteriner hekim</a></td><td class="text-end">@Model.VeterinarianCount</td></tr>
-        <tr><td><a asp-controller="ServiceTypes" asp-action="Index">Hizmet</a></td><td class="text-end">@Model.ServiceTypeCount</td></tr>
-        <tr><td><a asp-controller="Specialties" asp-action="Index">Uzmanlık alanı</a></td><td class="text-end">@Model.SpecialtyCount</td></tr>
+        <tr><td><a asp-controller="Clinics" asp-action="Index">Klinik</a></td><td class="text-end">@s.ClinicCount</td></tr>
+        <tr><td><a asp-controller="Veterinarians" asp-action="Index">Aktif hekim</a></td><td class="text-end">@s.ActiveVeterinarianCount</td></tr>
+        <tr><td><a asp-controller="ServiceTypes" asp-action="Index">Aktif hizmet</a></td><td class="text-end">@s.ServiceTypeCount</td></tr>
+        <tr><td><a asp-controller="Specialties" asp-action="Index">Uzmanlık alanı</a></td><td class="text-end">@s.SpecialtyCount</td></tr>
+        <tr><td>Üye (hayvan sahibi)</td><td class="text-end">@s.MemberCount</td></tr>
+        <tr><td><a asp-controller="Pets" asp-action="Index">Evcil hayvan</a></td><td class="text-end">@s.PetCount</td></tr>
     </tbody>
 </table>

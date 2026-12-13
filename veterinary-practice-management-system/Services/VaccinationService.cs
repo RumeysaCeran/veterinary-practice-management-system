@@ -248,6 +248,103 @@ public class VaccinationService : IVaccinationService
         return ServiceResult<Vaccination>.Ok(existing);
     }
 
+    public async Task<Vaccination?> GetByIdAsync(int id)
+    {
+        return await _context.Vaccinations
+            .AsNoTracking()
+            .Include(v => v.Pet)
+            .Include(v => v.Veterinarian)
+            .FirstOrDefaultAsync(v => v.Id == id);
+    }
+
+    public async Task<ServiceResult<Vaccination>> CreateByAdminAsync(Vaccination vaccination)
+    {
+        var pet = await _context.Pets.AsNoTracking().FirstOrDefaultAsync(p => p.Id == vaccination.PetId);
+        if (pet is null)
+        {
+            return ServiceResult<Vaccination>.NotFound("Evcil hayvan bulunamadı.");
+        }
+
+        var check = await ValidateForAdminAsync(vaccination, pet);
+        if (!check.Succeeded)
+        {
+            return ServiceResult<Vaccination>.Fail(check.ErrorMessage!, check.ErrorType);
+        }
+
+        var entity = new Vaccination
+        {
+            PetId = pet.Id,
+            VaccineName = vaccination.VaccineName,
+            AdministeredDate = vaccination.AdministeredDate,
+            NextDueDate = vaccination.NextDueDate,
+            Notes = vaccination.Notes,
+            VeterinarianId = vaccination.VeterinarianId
+        };
+
+        _context.Vaccinations.Add(entity);
+        await _context.SaveChangesAsync();
+        return ServiceResult<Vaccination>.Ok(entity);
+    }
+
+    public async Task<ServiceResult<Vaccination>> UpdateByAdminAsync(Vaccination vaccination)
+    {
+        var existing = await _context.Vaccinations
+            .Include(v => v.Pet)
+            .FirstOrDefaultAsync(v => v.Id == vaccination.Id);
+
+        if (existing is null)
+        {
+            return ServiceResult<Vaccination>.NotFound("Aşı kaydı bulunamadı.");
+        }
+
+        var check = await ValidateForAdminAsync(vaccination, existing.Pet!);
+        if (!check.Succeeded)
+        {
+            return ServiceResult<Vaccination>.Fail(check.ErrorMessage!, check.ErrorType);
+        }
+
+        existing.VaccineName = vaccination.VaccineName;
+        existing.AdministeredDate = vaccination.AdministeredDate;
+        existing.NextDueDate = vaccination.NextDueDate;
+        existing.Notes = vaccination.Notes;
+        existing.VeterinarianId = vaccination.VeterinarianId;
+
+        await _context.SaveChangesAsync();
+        return ServiceResult<Vaccination>.Ok(existing);
+    }
+
+    public async Task<ServiceResult<Vaccination>> DeleteByAdminAsync(int id)
+    {
+        var existing = await _context.Vaccinations.FirstOrDefaultAsync(v => v.Id == id);
+        if (existing is null)
+        {
+            return ServiceResult<Vaccination>.NotFound("Aşı kaydı bulunamadı.");
+        }
+
+        _context.Vaccinations.Remove(existing);
+        await _context.SaveChangesAsync();
+        return ServiceResult<Vaccination>.Ok(existing);
+    }
+
+    /// <summary>Admin kaydında tarih kuralları ve seçilen hekimin varlığı denetlenir.</summary>
+    private async Task<ServiceResult> ValidateForAdminAsync(Vaccination vaccination, Pet pet)
+    {
+        Normalize(vaccination);
+        var validation = Validate(vaccination, pet);
+        if (!validation.Succeeded)
+        {
+            return validation;
+        }
+
+        if (vaccination.VeterinarianId.HasValue &&
+            !await _context.Veterinarians.AnyAsync(v => v.Id == vaccination.VeterinarianId.Value))
+        {
+            return ServiceResult.NotFound("Seçilen hekim bulunamadı.");
+        }
+
+        return ServiceResult.Ok();
+    }
+
     /// <summary>Hayvan bu hekimin hastası mı? (Reddedilmemiş ve iptal edilmemiş bir randevusu var mı?)</summary>
     private Task<bool> IsPatientAsync(int petId, int veterinarianId) =>
         _context.Appointments.AnyAsync(a =>

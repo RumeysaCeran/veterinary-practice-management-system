@@ -1,0 +1,88 @@
+@model AdminAppointmentDetailsViewModel
+@{
+    var a = Model.Appointment;
+    ViewData["Title"] = "Randevu Bilgileri";
+    var rejectForm = (AdminRejectFormModel)ViewData["RejectForm"]!;
+}
+
+<div class="page-head">
+    <h1 class="page-title">Randevu Bilgileri <span class="fs-6 align-middle"><partial name="_AppointmentStatusBadge" model="a.Status" /></span></h1>
+    <a asp-action="Index">Randevu listesine dön</a>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    @if (Model.CanApprove)
+    {
+        <form asp-action="Approve" asp-route-id="@a.Id" method="post"><button type="submit" class="btn btn-success">Onayla</button></form>
+    }
+    @if (Model.CanComplete)
+    {
+        <form asp-action="Complete" asp-route-id="@a.Id" method="post"><button type="submit" class="btn btn-primary">Tamamlandı Olarak İşaretle</button></form>
+    }
+    @if (Model.CanEdit)
+    {
+        <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@a.Id">Değiştir</a>
+    }
+    @if (Model.CanCancel)
+    {
+        <form asp-action="Cancel" asp-route-id="@a.Id" method="post"><button type="submit" class="btn btn-outline-secondary">İptal Et</button></form>
+    }
+    @if (Model.CanDelete)
+    {
+        <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@a.Id">Kalıcı Olarak Sil</a>
+    }
+</div>
+
+@if (a.Status == AppointmentStatus.Rejected)
+{
+    <p class="alert alert-danger">Red gerekçesi: @a.RejectionReason</p>
+}
+
+<dl class="row reading-width">
+    <dt class="col-sm-4">Tarih ve saat</dt>
+    <dd class="col-sm-8">@a.StartTime.ToString("d MMMM yyyy dddd, HH:mm") - @a.EndTime.ToString("HH:mm")</dd>
+    <dt class="col-sm-4">Evcil hayvan</dt>
+    <dd class="col-sm-8"><a asp-controller="Pets" asp-action="Details" asp-route-id="@a.PetId">@a.Pet?.Name</a></dd>
+    <dt class="col-sm-4">Sahibi</dt>
+    <dd class="col-sm-8">@a.Pet?.Owner?.FullName, @a.Pet?.Owner?.Email @(a.Pet?.Owner?.PhoneNumber is { } phone ? $", {phone}" : "")</dd>
+    <dt class="col-sm-4">Hekim</dt>
+    <dd class="col-sm-8">@a.Veterinarian?.FullName</dd>
+    <dt class="col-sm-4">Hizmet</dt>
+    <dd class="col-sm-8">@a.ServiceType?.Name (@a.DurationMinutes dk), @a.Price.ToString("N2") ₺</dd>
+    <dt class="col-sm-4">Sahibin notu</dt>
+    <dd class="col-sm-8">@(a.OwnerNote ?? "Not yazılmadı")</dd>
+    <dt class="col-sm-4">Oluşturulma</dt>
+    <dd class="col-sm-8">@a.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</dd>
+</dl>
+
+@if (a.ExaminationNote is { } note)
+{
+    <h2 class="h5 mt-3">Muayene notu</h2>
+    <dl class="row reading-width">
+        <dt class="col-sm-4">Bulgular</dt>
+        <dd class="col-sm-8">@note.Findings</dd>
+        <dt class="col-sm-4">Teşhis</dt>
+        <dd class="col-sm-8">@(note.Diagnosis ?? "-")</dd>
+        <dt class="col-sm-4">Tedavi</dt>
+        <dd class="col-sm-8">@(note.Treatment ?? "-")</dd>
+    </dl>
+}
+
+@if (Model.CanReject)
+{
+    <h2 class="h5 mt-4">Reddet</h2>
+    <form asp-action="Reject" asp-route-id="@a.Id" method="post" class="reading-width">
+        <div class="mb-3">
+            <label for="Reason" class="form-label">Red gerekçesi</label>
+            <textarea id="Reason" name="Reason" class="form-control" rows="2" maxlength="500"
+                      data-val="true" data-val-required="Red gerekçesi yazılmalıdır.">@rejectForm.Reason</textarea>
+            <div class="form-text">Gerekçe hayvan sahibine gösterilir.</div>
+            <span class="text-danger small field-validation-valid" data-valmsg-for="Reason" data-valmsg-replace="true">@ViewData.ModelState["Reason"]?.Errors.FirstOrDefault()?.ErrorMessage</span>
+        </div>
+        <button type="submit" class="btn btn-danger">Reddet</button>
+    </form>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

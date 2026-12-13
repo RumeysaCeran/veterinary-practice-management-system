@@ -27,4 +27,11 @@ public interface IVaccinationService
     Task<ServiceResult<Vaccination>> CreateByVeterinarianAsync(Vaccination vaccination, int veterinarianId);
     Task<ServiceResult<Vaccination>> UpdateByVeterinarianAsync(Vaccination vaccination, int veterinarianId);
     Task<ServiceResult<Vaccination>> DeleteByVeterinarianAsync(int id, int veterinarianId);
+
+    // Admin işlemleri: tüm kayıtlar; aşıyı yapan hekim seçilebilir veya boş bırakılabilir.
+
+    Task<Vaccination?> GetByIdAsync(int id);
+    Task<ServiceResult<Vaccination>> CreateByAdminAsync(Vaccination vaccination);
+    Task<ServiceResult<Vaccination>> UpdateByAdminAsync(Vaccination vaccination);
+    Task<ServiceResult<Vaccination>> DeleteByAdminAsync(int id);
 }

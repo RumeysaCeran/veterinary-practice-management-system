@@ -21,6 +21,14 @@ public record AppointmentActor(string UserId, bool IsAdmin = false, int? Veterin
     public static AppointmentActor Admin(string userId) => new(userId, IsAdmin: true);
 }
 
+/// <summary>Admin randevu listesinin filtreleri. Boş bırakılan filtre uygulanmaz.</summary>
+public record AppointmentFilter(
+    AppointmentStatus? Status = null,
+    int? VeterinarianId = null,
+    DateOnly? From = null,
+    DateOnly? To = null,
+    string? Search = null);
+
 /// <summary>Bir hekimin seçilen gündeki boş başlangıç saatleri.</summary>
 public record VeterinarianSlots(int VeterinarianId, string VeterinarianName, List<TimeOnly> StartTimes);
 

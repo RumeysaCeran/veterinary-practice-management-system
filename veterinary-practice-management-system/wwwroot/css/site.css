@@ -328,6 +328,36 @@ a:focus-visible,
   color: #fff;
 }
 
+/* Admin özet kutuları */
+.summary-tile {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--karne-blue);
+  border-radius: 4px;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0.85rem 1rem;
+  text-decoration: none;
+}
+
+.summary-tile:hover,
+.summary-tile:focus-visible {
+  background-color: var(--page-tint);
+}
+
+.summary-tile-alert {
+  border-left-color: var(--bs-danger);
+}
+
+.summary-value {
+  font-family: var(--heading-font);
+  font-size: 1.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
 /* Admin paneli yan menüsü */
 .admin-nav {
   display: flex;

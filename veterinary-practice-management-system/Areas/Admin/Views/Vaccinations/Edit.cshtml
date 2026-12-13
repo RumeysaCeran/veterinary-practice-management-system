@@ -1,0 +1,28 @@
+@model AdminVaccinationFormModel
+@{
+    ViewData["Title"] = "Aşı Kaydını Düzenle";
+}
+
+<h1 class="page-title">Aşı Kaydını Düzenle</h1>
+<p class="mb-4">@Model.PetName</p>
+
+<form asp-action="Edit" method="post" class="reading-width">
+    <partial name="~/Views/Vaccinations/_Form.cshtml" model="Model" />
+    <div class="mb-4">
+        <label asp-for="VeterinarianId" class="form-label"></label>
+        <select asp-for="VeterinarianId" class="form-select">
+            <option value="">Hekim yok (sahip girişi veya başka klinik)</option>
+            @foreach (var vet in Model.Veterinarians)
+            {
+                <option value="@vet.Id">@vet.FullName</option>
+            }
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Değişiklikleri Kaydet</button>
+    <a class="btn btn-link" asp-controller="Pets" asp-action="Details" asp-route-id="@Model.PetId">Vazgeç</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/time-range.js" asp-append-version="true"></script>
+}

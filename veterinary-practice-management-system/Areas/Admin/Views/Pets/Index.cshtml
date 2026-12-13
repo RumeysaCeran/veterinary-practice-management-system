@@ -1,0 +1,66 @@
+@model List<Pet>
+@{
+    ViewData["Title"] = "Evcil Hayvanlar";
+    var today = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<h1 class="page-title">Evcil Hayvanlar</h1>
+<p class="text-muted">Hayvanları üyeler kendi hesaplarından ekler.</p>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-sm-8 col-md-6">
+        <label for="search" class="visually-hidden">Ara</label>
+        <input id="search" name="search" class="form-control" value="@ViewData["Search"]" placeholder="Hayvan adı, sahip adı veya e-posta" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Ara</button>
+    </div>
+</form>
+
+@if (Model.Count == 0)
+{
+    <p>Kayıt bulunamadı.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table record-table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Hayvan</th>
+                    <th scope="col">Tür</th>
+                    <th scope="col">Sahibi</th>
+                    <th scope="col" class="text-end">Randevu</th>
+                    <th scope="col">Aşı durumu</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var pet in Model)
+                {
+                    var overdue = pet.OverdueVaccinationCount(today);
+                    var next = pet.NextVaccination(today);
+                    <tr>
+                        <td><a asp-action="Details" asp-route-id="@pet.Id">@pet.Name</a></td>
+                        <td>@pet.Species.GetDisplayName()@(pet.Breed is null ? "" : $", {pet.Breed}")</td>
+                        <td>@pet.Owner?.FullName <div class="small text-muted">@pet.Owner?.Email</div></td>
+                        <td class="text-end">@pet.Appointments.Count</td>
+                        <td>
+                            @if (overdue > 0)
+                            {
+                                <span class="badge text-bg-danger">@overdue gecikti</span>
+                            }
+                            else if (next is not null)
+                            {
+                                <span class="small">Sonraki: @next.NextDueDate!.Value.ToString("dd.MM.yyyy")</span>
+                            }
+                            else
+                            {
+                                <span class="small text-muted">Planlı aşı yok</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

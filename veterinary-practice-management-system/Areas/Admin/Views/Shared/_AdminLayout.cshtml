@@ -8,6 +8,10 @@
         <nav class="admin-nav" aria-label="Yönetim menüsü">
             <a class="admin-nav-link @(currentController == "Home" ? "active" : null)"
                asp-area="Admin" asp-controller="Home" asp-action="Index">Genel bakış</a>
+            <a class="admin-nav-link @(currentController == "Appointments" ? "active" : null)"
+               asp-area="Admin" asp-controller="Appointments" asp-action="Index">Randevular</a>
+            <a class="admin-nav-link @(currentController is "Pets" or "Vaccinations" ? "active" : null)"
+               asp-area="Admin" asp-controller="Pets" asp-action="Index">Evcil hayvanlar</a>
             <a class="admin-nav-link @(currentController == "Clinics" ? "active" : null)"
                asp-area="Admin" asp-controller="Clinics" asp-action="Index">Klinikler</a>
             <a class="admin-nav-link @(currentController == "ServiceTypes" ? "active" : null)"

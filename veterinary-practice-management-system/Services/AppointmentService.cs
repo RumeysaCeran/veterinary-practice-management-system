@@ -164,7 +164,7 @@ public class AppointmentService : IAppointmentService
         });
     }
 
-    public async Task<ServiceResult<Appointment>> UpdateAsync(int id, AppointmentRequest request, string ownerId)
+    public async Task<ServiceResult<Appointment>> UpdateAsync(int id, AppointmentRequest request, AppointmentActor actor)
     {
         var note = NormalizeNote(request.OwnerNote);
         if (note is { Length: > 500 })
@@ -176,11 +176,18 @@ public class AppointmentService : IAppointmentService
         {
             var appointment = await _context.Appointments
                 .Include(a => a.Pet)
-                .FirstOrDefaultAsync(a => a.Id == id && a.Pet!.OwnerId == ownerId);
+                .FirstOrDefaultAsync(a => a.Id == id);
 
-            if (appointment is null)
+            if (appointment is null || !CanView(appointment, actor))
             {
                 return ServiceResult<Appointment>.NotFound("Randevu bulunamadı.");
+            }
+
+            // Hekim randevuyu değiştirmez; onaylar ya da gerekçesiyle reddeder.
+            var ownerId = appointment.Pet!.OwnerId;
+            if (!actor.IsAdmin && actor.UserId != ownerId)
+            {
+                return ServiceResult<Appointment>.Forbidden("Bu işlemi yapma yetkiniz yok.");
             }
 
             if (appointment.Status is not (AppointmentStatus.Pending or AppointmentStatus.Approved))
@@ -194,6 +201,7 @@ public class AppointmentService : IAppointmentService
                 return ServiceResult<Appointment>.Fail("Saati geçmiş randevu değiştirilemez.");
             }
 
+            // Admin de randevuyu başka bir üyenin hayvanına aktaramaz: hayvan aynı sahibe ait olmalıdır.
             var pet = await _context.Pets.AsNoTracking()
                 .FirstOrDefaultAsync(p => p.Id == request.PetId && p.OwnerId == ownerId);
 
@@ -284,6 +292,73 @@ public class AppointmentService : IAppointmentService
 
         await _context.SaveChangesAsync();
         return ServiceResult<Appointment>.Ok(appointment);
+    }
+
+    public async Task<ServiceResult> DeleteAsync(int id, AppointmentActor actor)
+    {
+        if (!actor.IsAdmin)
+        {
+            return ServiceResult.Forbidden("Randevuyu yalnızca yönetici silebilir.");
+        }
+
+        var appointment = await _context.Appointments.FirstOrDefaultAsync(a => a.Id == id);
+        if (appointment is null)
+        {
+            return ServiceResult.NotFound("Randevu bulunamadı.");
+        }
+
+        if (appointment.Status == AppointmentStatus.Completed)
+        {
+            return ServiceResult.Conflict("Tamamlanan randevu muayene kaydı olduğu için silinemez.");
+        }
+
+        _context.Appointments.Remove(appointment);
+        await _context.SaveChangesAsync();
+        return ServiceResult.Ok();
+    }
+
+    public async Task<List<Appointment>> GetAllAsync(AppointmentFilter filter)
+    {
+        var query = _context.Appointments
+            .AsNoTracking()
+            .Include(a => a.Pet!.Owner)
+            .Include(a => a.Veterinarian)
+            .Include(a => a.ServiceType)
+            .AsQueryable();
+
+        if (filter.Status.HasValue)
+        {
+            query = query.Where(a => a.Status == filter.Status.Value);
+        }
+
+        if (filter.VeterinarianId.HasValue)
+        {
+            query = query.Where(a => a.VeterinarianId == filter.VeterinarianId.Value);
+        }
+
+        if (filter.From.HasValue)
+        {
+            var start = filter.From.Value.ToDateTime(TimeOnly.MinValue);
+            query = query.Where(a => a.StartTime >= start);
+        }
+
+        if (filter.To.HasValue)
+        {
+            var end = filter.To.Value.AddDays(1).ToDateTime(TimeOnly.MinValue);
+            query = query.Where(a => a.StartTime < end);
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            // Hayvan adı, sahibin adı/soyadı veya e-postası içinde geçen metin (büyük/küçük harf duyarsız).
+            var pattern = $"%{filter.Search.Trim()}%";
+            query = query.Where(a =>
+                EF.Functions.ILike(a.Pet!.Name, pattern)
+                || EF.Functions.ILike(a.Pet.Owner!.FirstName + " " + a.Pet.Owner.LastName, pattern)
+                || EF.Functions.ILike(a.Pet.Owner.Email!, pattern));
+        }
+
+        return await query.OrderByDescending(a => a.StartTime).ToListAsync();
     }
 
     public async Task<List<Appointment>> GetForOwnerAsync(string ownerId)

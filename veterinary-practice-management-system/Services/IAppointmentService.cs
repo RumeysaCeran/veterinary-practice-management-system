@@ -24,8 +24,17 @@ public interface IAppointmentService
     /// <summary>Randevuyu "Bekliyor" durumunda oluşturur; uygun değilse nedenini açıklar.</summary>
     Task<ServiceResult<Appointment>> CreateAsync(AppointmentRequest request, string ownerId);
 
-    /// <summary>Sahibin bekleyen veya onaylı randevusunu değiştirir; randevu yeniden "Bekliyor" olur.</summary>
-    Task<ServiceResult<Appointment>> UpdateAsync(int id, AppointmentRequest request, string ownerId);
+    /// <summary>
+    /// Bekleyen veya onaylı randevuyu değiştirir; randevu yeniden "Bekliyor" olur.
+    /// Sahip ve Admin yapabilir. Hayvan yalnızca aynı sahibin başka bir hayvanıyla değiştirilebilir.
+    /// </summary>
+    Task<ServiceResult<Appointment>> UpdateAsync(int id, AppointmentRequest request, AppointmentActor actor);
+
+    /// <summary>Randevuyu kalıcı olarak siler. Yalnızca Admin; tamamlanan randevular (muayene kaydı) silinmez.</summary>
+    Task<ServiceResult> DeleteAsync(int id, AppointmentActor actor);
+
+    /// <summary>Tüm randevular (Admin), filtrelerle, en yeniden eskiye.</summary>
+    Task<List<Appointment>> GetAllAsync(AppointmentFilter filter);
 
     /// <summary>Onaylama, reddetme, tamamlama ve iptal. Kimin neyi yapabileceği actor'a göre denetlenir.</summary>
     Task<ServiceResult<Appointment>> ChangeStatusAsync(int id, AppointmentStatus newStatus, AppointmentActor actor, string? reason = null);

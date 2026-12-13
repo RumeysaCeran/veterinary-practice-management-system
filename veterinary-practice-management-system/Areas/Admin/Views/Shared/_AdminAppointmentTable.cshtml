@@ -1,0 +1,36 @@
+@* Admin panelindeki randevu tablosu. *@
+@model IEnumerable<Appointment>
+
+<div class="table-responsive">
+    <table class="table record-table align-middle">
+        <thead>
+            <tr>
+                <th scope="col">Tarih ve saat</th>
+                <th scope="col">Hayvan</th>
+                <th scope="col">Sahibi</th>
+                <th scope="col">Hekim</th>
+                <th scope="col">Hizmet</th>
+                <th scope="col" class="text-end">Ücret</th>
+                <th scope="col">Durum</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var appointment in Model)
+            {
+                <tr>
+                    <td class="text-nowrap">
+                        <a asp-area="Admin" asp-controller="Appointments" asp-action="Details" asp-route-id="@appointment.Id">
+                            @appointment.StartTime.ToString("dd.MM.yyyy HH:mm")
+                        </a>
+                    </td>
+                    <td><a asp-area="Admin" asp-controller="Pets" asp-action="Details" asp-route-id="@appointment.PetId">@appointment.Pet?.Name</a></td>
+                    <td>@appointment.Pet?.Owner?.FullName</td>
+                    <td>@appointment.Veterinarian?.FullName</td>
+                    <td>@appointment.ServiceType?.Name</td>
+                    <td class="text-end text-nowrap">@appointment.Price.ToString("N2") ₺</td>
+                    <td><partial name="_AppointmentStatusBadge" model="appointment.Status" /></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

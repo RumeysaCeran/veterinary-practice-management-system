@@ -15,4 +15,15 @@ public interface IPetService
 
     /// <summary>Hayvanı siler ve silinen kaydı döndürür (fotoğrafının da silinebilmesi için).</summary>
     Task<ServiceResult<Pet>> DeleteAsync(int id, string ownerId);
+
+    // Admin işlemleri: sahip filtresi olmadan. Sahip değiştirilemez, kurallar aynıdır.
+
+    /// <summary>Tüm hayvanlar; isteğe bağlı olarak hayvan adı, sahip adı veya e-postasına göre arama.</summary>
+    Task<List<Pet>> GetAllAsync(string? search = null);
+
+    /// <summary>Hayvan; sahibi, aşı kayıtları ve randevularıyla birlikte.</summary>
+    Task<Pet?> GetByIdAsync(int id);
+
+    Task<ServiceResult<Pet>> UpdateByAdminAsync(Pet pet);
+    Task<ServiceResult<Pet>> DeleteByAdminAsync(int id);
 }

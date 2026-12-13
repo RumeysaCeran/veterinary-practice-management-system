@@ -1,0 +1,20 @@
+@model AppointmentFormModel
+@{
+    ViewData["Title"] = "Randevuyu Değiştir";
+    var appointment = (Appointment)ViewData["Appointment"]!;
+}
+
+<h1 class="page-title">Randevuyu Değiştir</h1>
+<p>@appointment.Pet?.Owner?.FullName adına. Değişen randevu yeniden "Bekliyor" durumuna geçer.</p>
+
+<form asp-action="Edit" asp-route-id="@appointment.Id" method="post" class="reading-width" data-slot-form
+      data-slots-url="@Url.Action("AvailableSlots")" data-appointment-id="@appointment.Id">
+    <partial name="~/Views/Appointments/_Form.cshtml" />
+    <button type="submit" class="btn btn-primary">Değişikliği Kaydet</button>
+    <a class="btn btn-link" asp-action="Details" asp-route-id="@appointment.Id">Vazgeç</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/appointment-form.js" asp-append-version="true"></script>
+}

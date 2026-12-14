@@ -12,6 +12,8 @@
                asp-area="Admin" asp-controller="Appointments" asp-action="Index">Randevular</a>
             <a class="admin-nav-link @(currentController is "Pets" or "Vaccinations" ? "active" : null)"
                asp-area="Admin" asp-controller="Pets" asp-action="Index">Evcil hayvanlar</a>
+            <a class="admin-nav-link @(currentController == "Reports" ? "active" : null)"
+               asp-area="Admin" asp-controller="Reports" asp-action="Index">Ciro raporu</a>
             <a class="admin-nav-link @(currentController == "Clinics" ? "active" : null)"
                asp-area="Admin" asp-controller="Clinics" asp-action="Index">Klinikler</a>
             <a class="admin-nav-link @(currentController == "ServiceTypes" ? "active" : null)"

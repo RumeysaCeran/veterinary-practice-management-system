@@ -358,6 +358,20 @@ a:focus-visible,
   line-height: 1.2;
 }
 
+/* Ciro raporundaki çubuklar */
+.report-bar-col {
+  min-width: 6rem;
+  width: 18%;
+}
+
+.report-bar {
+  background-color: var(--karne-blue);
+  border-radius: 2px;
+  display: block;
+  height: 0.6rem;
+  min-width: 2px;
+}
+
 /* Admin paneli yan menüsü */
 .admin-nav {
   display: flex;

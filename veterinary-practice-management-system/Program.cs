@@ -75,6 +75,7 @@ builder.Services.AddScoped<IPetService, PetService>();
 builder.Services.AddScoped<IVaccinationService, VaccinationService>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
+builder.Services.AddScoped<IReportService, ReportService>();
 
 // Şu anki zamanı veren servis. Randevu kuralları DateTime.Now yerine bunu kullanır.
 builder.Services.AddSingleton(TimeProvider.System);

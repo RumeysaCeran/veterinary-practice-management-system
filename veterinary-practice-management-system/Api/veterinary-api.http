@@ -26,6 +26,10 @@ GET {{host}}/api/services
 ### 7) Giriş gerektiren uç nokta, girişsiz -> 401
 GET {{host}}/api/appointments
 
+### 8) Hizmet ciro raporu (yalnızca Admin; girişsiz -> 401)
+GET {{host}}/api/reports/services?from=2026-12-01&to=2026-12-31
+
 # Giriş gerektiren istekleri (pets, appointments) tarayıcıda giriş yaptıktan sonra
 # adres çubuğundan GET ile deneyebilirsiniz, ör. https://localhost:7258/api/pets/1/vaccinations
+# veya Admin olarak https://localhost:7258/api/reports/services
 # POST istekleri için açıklama dosyasındaki fetch örneğine bakın.

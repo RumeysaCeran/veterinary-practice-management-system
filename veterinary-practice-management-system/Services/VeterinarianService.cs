@@ -58,6 +58,39 @@ public class VeterinarianService : IVeterinarianService
             .FirstOrDefaultAsync(v => v.Id == id);
     }
 
+    public async Task<List<Veterinarian>> SearchAsync(int? clinicId, int? specialtyId, int? serviceTypeId)
+    {
+        var query = _context.Veterinarians
+            .AsNoTracking()
+            .Include(v => v.Clinic)
+            .Include(v => v.Specialties)
+            .Include(v => v.ServiceTypes)
+            .Include(v => v.Availabilities)
+            .Where(v => v.IsActive && v.Clinic!.IsActive);
+
+        if (clinicId.HasValue)
+        {
+            query = query.Where(v => v.ClinicId == clinicId.Value);
+        }
+
+        // Çoka çok ilişkide filtre: "uzmanlıklarından biri bu olan hekimler".
+        if (specialtyId.HasValue)
+        {
+            query = query.Where(v => v.Specialties.Any(s => s.Id == specialtyId.Value));
+        }
+
+        if (serviceTypeId.HasValue)
+        {
+            query = query.Where(v => v.ServiceTypes.Any(s => s.Id == serviceTypeId.Value && s.IsActive));
+        }
+
+        return await query
+            .OrderBy(v => v.FirstName)
+            .ThenBy(v => v.LastName)
+            .AsSplitQuery()
+            .ToListAsync();
+    }
+
     public async Task<Veterinarian?> GetByUserIdAsync(string userId)
     {
         return await _context.Veterinarians

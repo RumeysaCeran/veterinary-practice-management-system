@@ -19,6 +19,7 @@ public class PetService : IPetService
     {
         return await _context.Pets
             .AsNoTracking()
+            .Include(p => p.Owner)
             .Include(p => p.Vaccinations)
             .Where(p => p.OwnerId == ownerId)
             .OrderBy(p => p.Name)

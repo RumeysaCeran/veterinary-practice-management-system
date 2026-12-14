@@ -8,6 +8,9 @@ public interface IVeterinarianService
     Task<List<Veterinarian>> GetAllAsync(int? clinicId = null, bool activeOnly = false);
     Task<Veterinarian?> GetByIdAsync(int id);
 
+    /// <summary>Aktif hekimleri klinik, uzmanlık ve verdiği hizmete göre filtreler (boş filtre uygulanmaz).</summary>
+    Task<List<Veterinarian>> SearchAsync(int? clinicId, int? specialtyId, int? serviceTypeId);
+
     /// <summary>Giriş yapan kullanıcının hekim kaydı (Veteriner rolündeki hesaplar için).</summary>
     Task<Veterinarian?> GetByUserIdAsync(string userId);
 

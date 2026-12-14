@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
@@ -78,7 +79,11 @@ builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
 // Şu anki zamanı veren servis. Randevu kuralları DateTime.Now yerine bunu kullanır.
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IPetPhotoStorage, PetPhotoStorage>();
-builder.Services.AddControllersWithViews(TurkishMvcOptions.Configure);
+builder.Services.AddControllersWithViews(TurkishMvcOptions.Configure)
+    // API'de enum'lar sayı yerine adıyla yazılır/okunur: "status": "Approved".
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()))
+    // [ApiController]'ın otomatik 400 yanıtı Türkçe ve sade olsun.
+    .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = ApiValidationResponse.Create);
 
 // Tarih, saat ve para biçimi, çalıştığı bilgisayardan bağımsız olarak her zaman Türkçe olsun.
 builder.Services.Configure<RequestLocalizationOptions>(options =>

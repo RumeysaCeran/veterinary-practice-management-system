@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using VeterinaryPracticeManagementSystem.Infrastructure;
 using VeterinaryPracticeManagementSystem.Models;
 
 namespace VeterinaryPracticeManagementSystem.Data;
@@ -28,6 +29,7 @@ public static class DbInitializer
             await SeedRolesAsync(roleManager);
             var (vetUser1, vetUser2, memberUser) = await SeedUsersAsync(userManager, configuration);
             await SeedClinicDataAsync(context, vetUser1, vetUser2, memberUser);
+            await SeedDemoActivityAsync(context, userManager, configuration);
         }
         catch (Exception ex)
         {
@@ -342,6 +344,178 @@ public static class DbInitializer
                 VaccineName = "Kuduz Aşısı",
                 AdministeredDate = today.AddMonths(-10),
                 NextDueDate = today.AddMonths(2),
+                VeterinarianId = vet2.Id
+            });
+
+        await context.SaveChangesAsync();
+    }
+
+    /// <summary>
+    /// Sunum için örnek hareket verisi: ikinci bir üye ve hayvanları, farklı durumlarda randevular
+    /// (tamamlanmış + muayene notlu, reddedilmiş, iptal edilmiş, onaylı ve bekleyen), gecikmiş bir aşı.
+    /// Böylece panolar, ciro raporu, aşı takvimi ve MCP araçları ilk açılışta boş görünmez.
+    /// Veritabanında hiç randevu yoksa çalışır; kullanıcının kendi girdiği randevular varsa dokunmaz.
+    /// Tarihler bugüne göre hesaplanır: geçmiş randevular önceki haftalarda, gelecekler sonraki haftada.
+    /// </summary>
+    private static async Task SeedDemoActivityAsync(
+        ApplicationDbContext context,
+        UserManager<ApplicationUser> userManager,
+        IConfiguration configuration)
+    {
+        if (await context.Appointments.AnyAsync())
+        {
+            return;
+        }
+
+        var vet1 = await context.Veterinarians.FirstOrDefaultAsync(v => v.User!.Email == "ayse.yilmaz@vetklinik.com");
+        var vet2 = await context.Veterinarians.FirstOrDefaultAsync(v => v.User!.Email == "mehmet.kaya@vetklinik.com");
+        var services = await context.ServiceTypes.ToDictionaryAsync(s => s.Name);
+        var zeynep = await userManager.FindByEmailAsync("zeynep.demir@ornek.com");
+
+        // Temel seed verisi kullanıcı tarafından değiştirildiyse örnek veri eklenmez.
+        string[] serviceNames = ["Genel Muayene", "Aşı Uygulaması", "Kısırlaştırma", "Diş Temizliği", "Tıraş ve Bakım"];
+        if (vet1 is null || vet2 is null || zeynep is null || serviceNames.Any(n => !services.ContainsKey(n)))
+        {
+            return;
+        }
+
+        var pamuk = await context.Pets.FirstOrDefaultAsync(p => p.OwnerId == zeynep.Id && p.Name == "Pamuk");
+        var karabas = await context.Pets.FirstOrDefaultAsync(p => p.OwnerId == zeynep.Id && p.Name == "Karabaş");
+        if (pamuk is null || karabas is null)
+        {
+            return;
+        }
+
+        var can = await EnsureUserAsync(
+            userManager,
+            "can.ozturk@ornek.com",
+            configuration["Seed:DefaultMemberPassword"] ?? "Uye123!",
+            "Can",
+            "Öztürk",
+            RoleNames.Member);
+
+        var today = DateOnly.FromDateTime(DateTime.Today);
+
+        var boncuk = new Pet
+        {
+            Name = "Boncuk",
+            Species = Species.Rabbit,
+            Breed = "Hollanda Lop",
+            Gender = PetGender.Female,
+            BirthDate = today.AddYears(-2).AddMonths(-3),
+            Weight = 1.80m,
+            Notes = "Saman ağırlıklı besleniyor.",
+            OwnerId = can.Id
+        };
+        var limon = new Pet
+        {
+            Name = "Limon",
+            Species = Species.Bird,
+            Breed = "Muhabbet Kuşu",
+            Gender = PetGender.Male,
+            BirthDate = today.AddYears(-1),
+            Weight = 0.04m,
+            OwnerId = can.Id
+        };
+        context.Pets.AddRange(boncuk, limon);
+        await context.SaveChangesAsync();
+
+        // weekOffset: 0 = bu hafta, -1 = geçen hafta, 1 = gelecek hafta. Hafta pazartesi başlar.
+        var monday = today.AddDays(-TurkishText.MondayFirstOrder(today.DayOfWeek));
+        DateTime At(int weekOffset, DayOfWeek day, int hour, int minute = 0) =>
+            monday.AddDays(7 * weekOffset + TurkishText.MondayFirstOrder(day)).ToDateTime(new TimeOnly(hour, minute));
+
+        Appointment Make(Pet pet, Veterinarian vet, string serviceName, DateTime start, AppointmentStatus status, string? ownerNote = null)
+        {
+            var service = services[serviceName];
+            return new Appointment
+            {
+                PetId = pet.Id,
+                VeterinarianId = vet.Id,
+                ServiceTypeId = service.Id,
+                StartTime = start,
+                EndTime = start.AddMinutes(service.DurationMinutes),
+                DurationMinutes = service.DurationMinutes,
+                Price = service.Price,
+                Status = status,
+                OwnerNote = ownerNote,
+                // Randevu, başlangıcından birkaç gün önce alınmış gibi görünsün.
+                CreatedAt = DateTime.SpecifyKind(start.AddDays(-4), DateTimeKind.Local).ToUniversalTime(),
+                StatusChangedAt = status == AppointmentStatus.Pending
+                    ? null
+                    : DateTime.SpecifyKind(start.AddDays(status == AppointmentStatus.Completed ? 0 : -2), DateTimeKind.Local).ToUniversalTime()
+            };
+        }
+
+        // Saatler hekimlerin müsaitlik aralıklarına uyar ve birbiriyle çakışmaz.
+        var pamukCheckup = Make(pamuk, vet1, "Genel Muayene", At(-3, DayOfWeek.Tuesday, 10, 0), AppointmentStatus.Completed, "Son günlerde iştahı azaldı.");
+        var karabasVaccine = Make(karabas, vet1, "Aşı Uygulaması", At(-2, DayOfWeek.Wednesday, 14, 0), AppointmentStatus.Completed);
+        var boncukCheckup = Make(boncuk, vet2, "Genel Muayene", At(-2, DayOfWeek.Thursday, 11, 0), AppointmentStatus.Completed);
+        var karabasDental = Make(karabas, vet2, "Diş Temizliği", At(-1, DayOfWeek.Monday, 15, 0), AppointmentStatus.Completed);
+        var pamukNeuter = Make(pamuk, vet1, "Kısırlaştırma", At(-2, DayOfWeek.Friday, 13, 0), AppointmentStatus.Rejected);
+        pamukNeuter.RejectionReason = "Operasyon öncesi kan tahlili gerekiyor. Lütfen önce genel muayene randevusu alın.";
+        var limonGrooming = Make(limon, vet2, "Tıraş ve Bakım", At(-1, DayOfWeek.Friday, 10, 0), AppointmentStatus.Cancelled);
+
+        var pamukVaccine = Make(pamuk, vet1, "Aşı Uygulaması", At(1, DayOfWeek.Tuesday, 9, 30), AppointmentStatus.Approved);
+        var karabasCheckup = Make(karabas, vet1, "Genel Muayene", At(1, DayOfWeek.Wednesday, 13, 30), AppointmentStatus.Pending, "Sol arka bacağını zaman zaman aksatıyor.");
+        var boncukDental = Make(boncuk, vet2, "Diş Temizliği", At(1, DayOfWeek.Thursday, 10, 30), AppointmentStatus.Pending, "Dişleri uzamış olabilir.");
+        var limonCheckup = Make(limon, vet2, "Genel Muayene", At(1, DayOfWeek.Friday, 14, 0), AppointmentStatus.Approved);
+
+        context.Appointments.AddRange(
+            pamukCheckup, karabasVaccine, boncukCheckup, karabasDental, pamukNeuter, limonGrooming,
+            pamukVaccine, karabasCheckup, boncukDental, limonCheckup);
+        await context.SaveChangesAsync();
+
+        context.ExaminationNotes.AddRange(
+            new ExaminationNote
+            {
+                AppointmentId = pamukCheckup.Id,
+                Findings = "Genel durum iyi. Ağız içinde hafif diş eti kızarıklığı.",
+                Diagnosis = "Hafif gingivit",
+                Treatment = "Ağız içi antiseptik jel uygulandı.",
+                Recommendations = "Islak mama oranı artırılsın; 3 ay sonra diş kontrolü.",
+                MeasuredWeight = 4.20m
+            },
+            new ExaminationNote
+            {
+                AppointmentId = karabasVaccine.Id,
+                Findings = "Aşı öncesi muayene normal, ateş yok.",
+                Treatment = "Kuduz aşısı uygulandı.",
+                MeasuredWeight = 29.10m
+            },
+            new ExaminationNote
+            {
+                AppointmentId = boncukCheckup.Id,
+                Findings = "Kesici dişlerde hafif uzama, tüyler parlak.",
+                Diagnosis = "Diş uzaması (başlangıç)",
+                Recommendations = "Saman miktarı artırılsın; diş kontrolü için randevu alınsın.",
+                MeasuredWeight = 1.80m
+            },
+            new ExaminationNote
+            {
+                AppointmentId = karabasDental.Id,
+                Findings = "Azı dişlerinde orta düzey diş taşı.",
+                Treatment = "Ultrasonik diş taşı temizliği yapıldı.",
+                Recommendations = "Diş temizleme ödül maması verilebilir.",
+                MeasuredWeight = 29.40m
+            });
+
+        // Karabaş'ın karma aşısı gecikmiş görünsün (aşı takviminde "Gecikmiş" olarak listelenir).
+        context.Vaccinations.AddRange(
+            new Vaccination
+            {
+                PetId = karabas.Id,
+                VaccineName = "Karma Aşı (DHPPi)",
+                AdministeredDate = today.AddMonths(-13),
+                NextDueDate = today.AddMonths(-1),
+                VeterinarianId = vet1.Id
+            },
+            new Vaccination
+            {
+                PetId = boncuk.Id,
+                VaccineName = "RHD (Tavşan Kanamalı Hastalık)",
+                AdministeredDate = today.AddMonths(-5),
+                NextDueDate = today.AddMonths(7),
                 VeterinarianId = vet2.Id
             });
 

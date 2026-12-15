@@ -130,11 +130,25 @@ await DbInitializer.InitializeAsync(app.Services);
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+    // HSTS: tarayıcı siteye bundan sonra yalnızca HTTPS ile bağlanır (varsayılan süre 30 gün).
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
+
+// Temel güvenlik başlıkları (her yanıta eklenir):
+// - nosniff: tarayıcı, yüklenen dosyaların türünü tahmin etmeye çalışmaz (ör. resim diye yüklenen bir dosya betik olarak çalıştırılamaz).
+// - X-Frame-Options: site başka bir sitenin içine çerçeve (iframe) olarak gömülemez (clickjacking koruması).
+// - Referrer-Policy: başka sitelere giden bağlantılarda yalnızca alan adı gönderilir, sayfa adresi ve id'ler gönderilmez.
+app.Use(async (context, next) =>
+{
+    var headers = context.Response.Headers;
+    headers["X-Content-Type-Options"] = "nosniff";
+    headers["X-Frame-Options"] = "DENY";
+    headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
+    await next();
+});
 app.UseRequestLocalization();
 
 // MapStaticAssets yalnızca derleme anında var olan dosyaları sunar.

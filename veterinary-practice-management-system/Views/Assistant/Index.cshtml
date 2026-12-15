@@ -1,0 +1,86 @@
+@model AssistantViewModel
+@{
+    ViewData["Title"] = "Yapay Zekâ Asistanı";
+    var tokenText = Model.NewToken ?? "ERISIM_ANAHTARINIZ";
+}
+
+<h1 class="page-title">Yapay Zekâ Asistanı</h1>
+<div class="reading-width">
+    <p>
+        MCP (Model Context Protocol) destekleyen bir yapay zekâ asistanını (ör. VS Code, MCP Inspector) hesabınıza bağlayabilirsiniz.
+        Asistan bu sayede "Pamuk'un bir sonraki aşısı ne zaman?" gibi soruları doğrudan buradan yanıtlar,
+        uygun saatlere bakar ve sizin adınıza randevu talebi oluşturur.
+    </p>
+    <p>Asistan yalnızca sizin hayvanlarınızı ve randevularınızı görebilir.</p>
+
+    <h2 class="h5 mt-4">Erişim anahtarı</h2>
+
+    @if (Model.NewToken is not null)
+    {
+        <div class="alert alert-success">
+            <p class="mb-2"><strong>Yeni anahtarınız oluşturuldu.</strong> Şimdi kopyalayın; güvenliğiniz için bu anahtar bir daha gösterilmez.</p>
+            <div class="input-group">
+                <input id="newToken" class="form-control font-monospace" value="@Model.NewToken" readonly aria-label="Erişim anahtarı" />
+                <button type="button" class="btn btn-outline-primary" data-copy-target="#newToken">Kopyala</button>
+            </div>
+        </div>
+    }
+
+    @if (Model.TokenCreatedAt is { } createdAt)
+    {
+        <p>Etkin bir anahtarınız var (oluşturulma: @createdAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")). Yeni anahtar oluşturursanız eskisi geçersiz olur.</p>
+        <div class="d-flex flex-wrap gap-2">
+            <form asp-action="Create" method="post"><button type="submit" class="btn btn-primary">Yeni Anahtar Oluştur</button></form>
+            <form asp-action="Revoke" method="post"><button type="submit" class="btn btn-outline-danger">Anahtarı İptal Et</button></form>
+        </div>
+    }
+    else
+    {
+        <p>Henüz bir anahtarınız yok.</p>
+        <form asp-action="Create" method="post"><button type="submit" class="btn btn-primary">Anahtar Oluştur</button></form>
+    }
+
+    <h2 class="h5 mt-5">Bağlantı bilgileri</h2>
+    <dl class="row">
+        <dt class="col-sm-4">MCP adresi</dt>
+        <dd class="col-sm-8"><code>@Model.McpUrl</code></dd>
+        <dt class="col-sm-4">Kimlik doğrulama</dt>
+        <dd class="col-sm-8"><code>Authorization: Bearer @tokenText</code></dd>
+    </dl>
+
+    <h3 class="h6">MCP Inspector ile deneme</h3>
+    <ol>
+        <li>Komut satırında <code>npx @@modelcontextprotocol/inspector</code> çalıştırın.</li>
+        <li>Transport Type: <strong>Streamable HTTP</strong>, URL: <code>@Model.McpUrl</code></li>
+        <li>Authentication bölümünde Bearer Token alanına anahtarınızı yapıştırın ve Connect'e basın.</li>
+        <li>Tools sekmesinde <code>asi_takvimi</code> aracını <code>hayvanAdi</code> = Pamuk ile çalıştırın.</li>
+    </ol>
+
+    <h3 class="h6">MCP istemcisi yapılandırması (ör. VS Code .vscode/mcp.json)</h3>
+    <pre class="config-block"><code>{
+  "servers": {
+    "veteriner-klinigi": {
+      "type": "http",
+      "url": "@Model.McpUrl",
+      "headers": { "Authorization": "Bearer @tokenText" }
+    }
+  }
+}</code></pre>
+    <p class="form-text">
+        Araçlar: <code>hizmetler</code>, <code>hayvanlarim</code>, <code>uygun_saatler</code>,
+        <code>asi_takvimi</code>, <code>randevu_olustur</code>, <code>randevularim</code>.
+    </p>
+</div>
+
+@section Scripts {
+    <script>
+        // Anahtarı panoya kopyalar.
+        document.querySelectorAll("[data-copy-target]").forEach(button => {
+            button.addEventListener("click", async () => {
+                const input = document.querySelector(button.dataset.copyTarget);
+                await navigator.clipboard.writeText(input.value);
+                button.textContent = "Kopyalandı";
+            });
+        });
+    </script>
+}

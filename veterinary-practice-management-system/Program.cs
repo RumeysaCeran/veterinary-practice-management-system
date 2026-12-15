@@ -1,10 +1,13 @@
 using System.Globalization;
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
+using ModelContextProtocol.AspNetCore;
 using VeterinaryPracticeManagementSystem.Data;
 using VeterinaryPracticeManagementSystem.Infrastructure;
+using VeterinaryPracticeManagementSystem.Mcp;
 using VeterinaryPracticeManagementSystem.Models;
 using VeterinaryPracticeManagementSystem.Services;
 
@@ -76,6 +79,29 @@ builder.Services.AddScoped<IVaccinationService, VaccinationService>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
 builder.Services.AddScoped<IReportService, ReportService>();
+builder.Services.AddScoped<IMcpTokenService, McpTokenService>();
+
+// MCP (Model Context Protocol) sunucusu: yapay zekâ asistanının çağırabileceği araçlar.
+// Stateless: her istek bağımsızdır, sunucuda oturum tutulmaz (SDK'nın önerdiği mod).
+builder.Services.AddMcpServer(options =>
+    {
+        options.ServerInfo = new() { Name = "veteriner-klinigi", Version = "1.0.0" };
+    })
+    .WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless)
+    .WithTools<VetClinicTools>(McpJson.Options);
+
+// MCP istemcileri site çerezini kullanamaz; kişisel erişim anahtarıyla (Bearer) kimlik doğrulanır.
+// Varsayılan şema Identity çerezi olarak kalır; bu şema yalnızca MCP ucunda kullanılır.
+builder.Services.AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, McpTokenAuthenticationHandler>(McpTokenAuthenticationHandler.SchemeName, null);
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("McpMember", policy => policy
+        .AddAuthenticationSchemes(McpTokenAuthenticationHandler.SchemeName)
+        .RequireAuthenticatedUser()
+        .RequireRole(RoleNames.Member));
+});
 
 // Şu anki zamanı veren servis. Randevu kuralları DateTime.Now yerine bunu kullanır.
 builder.Services.AddSingleton(TimeProvider.System);
@@ -120,6 +146,9 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+// MCP ucu: yalnızca geçerli erişim anahtarı olan Üye kullanıcılar.
+app.MapMcp("/mcp").RequireAuthorization("McpMember");
 
 app.MapControllerRoute(
     name: "areas",

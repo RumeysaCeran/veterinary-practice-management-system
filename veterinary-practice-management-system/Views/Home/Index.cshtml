@@ -4,7 +4,8 @@
     var isSignedIn = User.Identity?.IsAuthenticated == true;
 }
 
-<section class="hero row align-items-center g-4 g-lg-5">
+<section class="hero">
+  <div class="row align-items-center g-4 g-lg-5">
     <div class="col-lg-6">
         <h1 class="hero-title">Dostunuzun aşısı, muayenesi ve randevusu tek karnede</h1>
         <p class="hero-text">
@@ -56,6 +57,7 @@
             <figcaption>Örnek aşı karnesi</figcaption>
         </figure>
     </div>
+  </div>
 </section>
 
 @if (Model.Clinics.Count == 0)

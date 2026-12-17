@@ -1,36 +1,47 @@
 @* Ana menü: herkese açık bağlantılar ile giriş yapan kullanıcının rolüne özel bağlantılar. *@
+@{
+    var currentArea = ViewContext.RouteData.Values["area"]?.ToString() ?? "";
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+
+    // Bulunulan bölümün bağlantısı vurgulanır ve ekran okuyuculara bildirilir.
+    string? Current(string area, string controller) =>
+        string.Equals(currentArea, area, StringComparison.OrdinalIgnoreCase)
+        && (area != "" || string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase))
+            ? "page"
+            : null;
+}
 <ul class="navbar-nav flex-grow-1">
     <li class="nav-item">
-        <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+        <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" aria-current="@Current("", "Home")">Ana Sayfa</a>
     </li>
     <li class="nav-item">
-        <a class="nav-link" asp-area="" asp-controller="Veterinarians" asp-action="Index">Hekimlerimiz</a>
+        <a class="nav-link" asp-area="" asp-controller="Veterinarians" asp-action="Index" aria-current="@Current("", "Veterinarians")">Hekimlerimiz</a>
     </li>
     <li class="nav-item">
-        <a class="nav-link" asp-area="" asp-controller="Slots" asp-action="Index">Uygun Saatler</a>
+        <a class="nav-link" asp-area="" asp-controller="Slots" asp-action="Index" aria-current="@Current("", "Slots")">Uygun Saatler</a>
     </li>
     @if (User.IsInRole(RoleNames.Member))
     {
         <li class="nav-item">
-            <a class="nav-link" asp-area="" asp-controller="Pets" asp-action="Index">Hayvanlarım</a>
+            <a class="nav-link" asp-area="" asp-controller="Pets" asp-action="Index" aria-current="@Current("", "Pets")">Hayvanlarım</a>
         </li>
         <li class="nav-item">
-            <a class="nav-link" asp-area="" asp-controller="Appointments" asp-action="Index">Randevularım</a>
+            <a class="nav-link" asp-area="" asp-controller="Appointments" asp-action="Index" aria-current="@Current("", "Appointments")">Randevularım</a>
         </li>
         <li class="nav-item">
-            <a class="nav-link" asp-area="" asp-controller="Vaccinations" asp-action="Index">Aşı Takvimi</a>
+            <a class="nav-link" asp-area="" asp-controller="Vaccinations" asp-action="Index" aria-current="@Current("", "Vaccinations")">Aşı Takvimi</a>
         </li>
     }
     @if (User.IsInRole(RoleNames.Veterinarian))
     {
         <li class="nav-item">
-            <a class="nav-link" asp-area="Vet" asp-controller="Home" asp-action="Index">Hekim Paneli</a>
+            <a class="nav-link" asp-area="Vet" asp-controller="Home" asp-action="Index" aria-current="@Current("Vet", "Home")">Hekim Paneli</a>
         </li>
     }
     @if (User.IsInRole(RoleNames.Admin))
     {
         <li class="nav-item">
-            <a class="nav-link" asp-area="Admin" asp-controller="Home" asp-action="Index">Yönetim Paneli</a>
+            <a class="nav-link" asp-area="Admin" asp-controller="Home" asp-action="Index" aria-current="@Current("Admin", "Home")">Yönetim Paneli</a>
         </li>
     }
 </ul>

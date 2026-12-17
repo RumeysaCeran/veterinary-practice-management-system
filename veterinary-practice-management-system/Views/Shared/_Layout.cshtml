@@ -13,7 +13,15 @@
     <header>
         <nav class="navbar navbar-expand-lg" aria-label="Ana menü">
             <div class="container">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Veteriner Kliniği</a>
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    @* Marka işareti: tasmaya takılan künye. *@
+                    <svg class="brand-tag" viewBox="0 0 34 40" aria-hidden="true" focusable="false">
+                        <circle cx="17" cy="6" r="4.2" fill="none" stroke="#9b4560" stroke-width="2.2" />
+                        <path d="M17 9.5c9 0 15 6 15 14.2C32 32.6 25.3 38 17 38S2 32.6 2 23.7C2 15.5 8 9.5 17 9.5Z" fill="#e5b0bd" stroke="#9b4560" stroke-width="2" />
+                        <path d="M17 17.5v12M11 23.5h12" stroke="#1d2f45" stroke-width="3.2" stroke-linecap="round" />
+                    </svg>
+                    <span>Veteriner Kliniği</span>
+                </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
                         aria-controls="mainNav" aria-expanded="false" aria-label="Menüyü aç">
                     <span class="navbar-toggler-icon"></span>
@@ -45,9 +53,14 @@
         </main>
     </div>
 
-    <footer class="footer text-muted">
-        <div class="container">
-            &copy; 2026 - Veteriner Kliniği Randevu ve Hasta Takip Sistemi - <a asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
+    <footer class="footer">
+        <div class="container footer-inner">
+            <span>&copy; 2026 Veteriner Kliniği Randevu ve Hasta Takip Sistemi</span>
+            <nav class="footer-links" aria-label="Alt menü">
+                <a asp-area="" asp-controller="Veterinarians" asp-action="Index">Hekimlerimiz</a>
+                <a asp-area="" asp-controller="Slots" asp-action="Index">Uygun Saatler</a>
+                <a asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
+            </nav>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

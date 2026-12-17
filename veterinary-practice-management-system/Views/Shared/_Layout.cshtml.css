@@ -1,11 +1,41 @@
 /* Yalnızca _Layout.cshtml içindeki öğelere uygulanır (CSS isolation). */
+
+/* Üst menü bir tasma gibi: açık mavi bant, alt kenarında pembe dikiş. */
 .navbar {
-  background-color: #fff;
-  border-top: 4px solid var(--karne-blue);
-  border-bottom: 1px solid var(--line);
+    background-color: #cbe2f5;
+    padding-bottom: 0.85rem;
+    padding-top: 0.85rem;
+    position: relative;
+}
+
+.navbar::after {
+    background: repeating-linear-gradient(90deg, #d996a6 0 12px, transparent 12px 20px);
+    bottom: 5px;
+    content: "";
+    height: 3px;
+    left: 0;
+    position: absolute;
+    right: 0;
 }
 
 .footer {
-  border-top: 1px solid var(--line);
-  padding: 1.25rem 0;
+    background-color: #fdf3f5;
+    border-top: 1px solid #f0c9d2;
+    color: #4a5d74;
+    font-size: 0.92rem;
+    padding: 1.5rem 0;
+}
+
+.footer-inner {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    justify-content: space-between;
+}
+
+.footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
 }

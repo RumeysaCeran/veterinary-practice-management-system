@@ -181,7 +181,7 @@ public class PetService : IPetService
             return ServiceResult.Fail("Kilo 0,01 ile 1000 kg arasında olmalıdır.");
         }
 
-        // Yapay zekâ asistanı hayvanı adıyla bulacağı için ("Pamuk'un aşısı ne zaman?")
+        // Yapay zeka asistanı hayvanı adıyla bulacağı için ("Pamuk'un aşısı ne zaman?")
         // bir üyenin aynı adlı iki hayvanı olamaz.
         var names = await _context.Pets
             .Where(p => p.OwnerId == ownerId && p.Id != excludedId)

@@ -1,7 +1,7 @@
 namespace VeterinaryPracticeManagementSystem.Services;
 
 /// <summary>
-/// Yapay zekâ asistanının (MCP istemcisi) kullanıcı adına bağlanması için kişisel erişim anahtarları.
+/// Yapay zeka asistanının (MCP istemcisi) kullanıcı adına bağlanması için kişisel erişim anahtarları.
 /// Anahtarın kendisi saklanmaz; yalnızca SHA-256 özeti Identity'nin AspNetUserTokens tablosunda tutulur.
 /// </summary>
 public interface IMcpTokenService

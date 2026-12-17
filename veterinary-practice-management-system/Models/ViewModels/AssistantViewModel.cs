@@ -1,6 +1,6 @@
 namespace VeterinaryPracticeManagementSystem.Models.ViewModels;
 
-/// <summary>Yapay zekâ asistanı sayfası: MCP adresi, anahtar durumu ve (yalnızca oluşturulduğu anda) yeni anahtar.</summary>
+/// <summary>Yapay zeka asistanı sayfası: MCP adresi, anahtar durumu ve (yalnızca oluşturulduğu anda) yeni anahtar.</summary>
 public class AssistantViewModel
 {
     public required string McpUrl { get; init; }

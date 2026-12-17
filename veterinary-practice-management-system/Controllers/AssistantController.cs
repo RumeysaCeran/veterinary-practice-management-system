@@ -8,7 +8,7 @@ using VeterinaryPracticeManagementSystem.Services;
 
 namespace VeterinaryPracticeManagementSystem.Controllers;
 
-/// <summary>Üyenin yapay zekâ asistanı (MCP) erişim anahtarını oluşturduğu ve iptal ettiği sayfa.</summary>
+/// <summary>Üyenin yapay zeka asistanı (MCP) erişim anahtarını oluşturduğu ve iptal ettiği sayfa.</summary>
 [Authorize(Roles = RoleNames.Member)]
 public class AssistantController : Controller
 {

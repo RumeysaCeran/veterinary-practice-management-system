@@ -11,7 +11,7 @@ using VeterinaryPracticeManagementSystem.Services;
 namespace VeterinaryPracticeManagementSystem.Mcp;
 
 /// <summary>
-/// Yapay zekâ asistanının çağırabileceği MCP araçları.
+/// Yapay zeka asistanının çağırabileceği MCP araçları.
 /// Araçlar yalnızca servis katmanını çağırır; iş kuralları MVC sayfaları ve REST API ile aynıdır.
 /// "user" parametresi istemciye gösterilmez: SDK, isteği yapan kullanıcıyı (erişim anahtarının sahibi) buraya verir.
 /// Hata durumunda McpException fırlatılır; mesaj asistana "araç hatası" olarak iletilir.

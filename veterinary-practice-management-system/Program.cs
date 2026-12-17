@@ -81,7 +81,7 @@ builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
 builder.Services.AddScoped<IReportService, ReportService>();
 builder.Services.AddScoped<IMcpTokenService, McpTokenService>();
 
-// MCP (Model Context Protocol) sunucusu: yapay zekâ asistanının çağırabileceği araçlar.
+// MCP (Model Context Protocol) sunucusu: yapay zeka asistanının çağırabileceği araçlar.
 // Stateless: her istek bağımsızdır, sunucuda oturum tutulmaz (SDK'nın önerdiği mod).
 builder.Services.AddMcpServer(options =>
     {

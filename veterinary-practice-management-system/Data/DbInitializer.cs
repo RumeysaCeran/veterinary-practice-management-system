@@ -53,16 +53,10 @@ public static class DbInitializer
         UserManager<ApplicationUser> userManager,
         IConfiguration configuration)
     {
-        var adminEmail = configuration["Seed:AdminEmail"] ?? "admin@vetklinik.com";
-        var adminPassword = configuration["Seed:AdminPassword"] ?? "Admin123!";
+        var adminEmail = configuration["Seed:AdminEmail"] ?? "b241210370@sakarya.edu.tr";
+        var adminPassword = configuration["Seed:AdminPassword"] ?? "sau";
 
-        await EnsureUserAsync(
-            userManager,
-            adminEmail,
-            adminPassword,
-            "Sistem",
-            "Yöneticisi",
-            RoleNames.Admin);
+        await EnsureAdminAsync(userManager, adminEmail, adminPassword);
 
         var vet1 = await EnsureUserAsync(
             userManager,
@@ -89,6 +83,65 @@ public static class DbInitializer
             RoleNames.Member);
 
         return (vet1, vet2, member);
+    }
+
+    /// <summary>
+    /// Proje teslimi için istenen yönetici hesabını hazırlar.
+    /// İstenen "sau" parolası, üyelere uygulanan parola kurallarını (en az 6 karakter, rakam, büyük harf)
+    /// karşılamadığı için parola doğrulayıcılar atlanarak yalnızca bu hesapta doğrudan özetlenip kaydedilir.
+    /// Üye kaydı ve parola değiştirme işlemlerinde kurallar aynen geçerlidir.
+    /// Daha önceki sürümde oluşturulan admin@vetklinik.com hesabı varsa yeni e-postaya taşınır,
+    /// böylece mevcut veritabanında ikinci bir yönetici oluşmaz.
+    /// </summary>
+    private static async Task EnsureAdminAsync(
+        UserManager<ApplicationUser> userManager,
+        string email,
+        string password)
+    {
+        const string legacyAdminEmail = "admin@vetklinik.com";
+
+        var user = await userManager.FindByEmailAsync(email);
+        if (user is null)
+        {
+            user = await userManager.FindByEmailAsync(legacyAdminEmail);
+            if (user is not null)
+            {
+                user.Email = email;
+                user.UserName = email;
+                user.PasswordHash = userManager.PasswordHasher.HashPassword(user, password);
+                user.LockoutEnd = null;
+                user.AccessFailedCount = 0;
+                ThrowIfFailed(await userManager.UpdateAsync(user), email);
+                await userManager.UpdateSecurityStampAsync(user);
+            }
+            else
+            {
+                user = new ApplicationUser
+                {
+                    UserName = email,
+                    Email = email,
+                    FirstName = "Sistem",
+                    LastName = "Yöneticisi",
+                    EmailConfirmed = true
+                };
+                user.PasswordHash = userManager.PasswordHasher.HashPassword(user, password);
+                ThrowIfFailed(await userManager.CreateAsync(user), email);
+            }
+        }
+
+        if (!await userManager.IsInRoleAsync(user, RoleNames.Admin))
+        {
+            await userManager.AddToRoleAsync(user, RoleNames.Admin);
+        }
+    }
+
+    private static void ThrowIfFailed(IdentityResult result, string email)
+    {
+        if (!result.Succeeded)
+        {
+            var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+            throw new InvalidOperationException($"Yönetici hesabı hazırlanamadı ({email}): {errors}");
+        }
     }
 
     private static async Task<ApplicationUser> EnsureUserAsync(
@@ -301,7 +354,7 @@ public static class DbInitializer
             Gender = PetGender.Female,
             BirthDate = today.AddYears(-3),
             Weight = 4.20m,
-            Notes = "Sakin mizaçlı, iç mekân kedisi.",
+            Notes = "Sakin mizaçlı, iç mekan kedisi.",
             OwnerId = memberUser.Id
         };
 

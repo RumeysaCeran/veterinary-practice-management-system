@@ -3,7 +3,7 @@
 # @host değerini launchSettings.json'daki adrese göre değiştirin.
 
 @host = https://localhost:7258
-@date = 2026-12-21
+@date = 2026-12-23
 
 ### 1) Tüm aktif hekimler (giriş gerekmez)
 GET {{host}}/api/veterinarians

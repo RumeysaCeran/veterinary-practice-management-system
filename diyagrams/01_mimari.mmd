@@ -1,0 +1,40 @@
+flowchart TB
+    subgraph Istemciler["İstemciler"]
+        B["Web tarayıcısı<br/>(Ziyaretçi, Üye, Veteriner, Admin)"]
+        H["HTTP istemcisi<br/>(.http dosyası, fetch)"]
+        M["MCP istemcisi<br/>(MCP Inspector, VS Code)"]
+    end
+
+    subgraph App["ASP.NET Core MVC Uygulaması (.NET 10)"]
+        direction TB
+        subgraph Sunum["Sunum katmanı"]
+            MVC["MVC Controller + Razor View<br/>Controllers/, Areas/Admin, Areas/Vet"]
+            API["REST API<br/>Api/ (DTO, ProblemDetails)"]
+            MCP["MCP sunucusu<br/>Mcp/VetClinicTools"]
+        end
+        subgraph Guvenlik["Kimlik doğrulama ve yetkilendirme"]
+            ID["ASP.NET Core Identity<br/>(çerez, roller)"]
+            TOK["McpToken şeması<br/>(Bearer erişim anahtarı)"]
+        end
+        SRV["Servis katmanı (iş kuralları)<br/>Services/"]
+        DAL["Veri erişimi<br/>EF Core ApplicationDbContext"]
+    end
+
+    DB[("PostgreSQL")]
+    FS[["wwwroot/uploads<br/>(hayvan fotoğrafları)"]]
+
+    B -->|HTML formları, jQuery| MVC
+    B -->|JSON| API
+    H -->|JSON| API
+    M -->|Streamable HTTP, JSON-RPC| MCP
+
+    MVC -.-> ID
+    API -.-> ID
+    MCP -.-> TOK
+
+    MVC --> SRV
+    API --> SRV
+    MCP --> SRV
+    SRV --> DAL
+    SRV --> FS
+    DAL -->|Npgsql| DB

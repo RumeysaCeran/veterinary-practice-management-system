@@ -1,0 +1,108 @@
+classDiagram
+    direction TB
+    class AppointmentsController
+    class VetAppointmentsController["Vet.AppointmentsController"]
+    class AdminAppointmentsController["Admin.AppointmentsController"]
+    class AppointmentsApiController
+    class PetsApiController
+    class VetClinicTools {
+        <<MCP araçları>>
+        +Hizmetler()
+        +Hayvanlarim(user)
+        +UygunSaatler(hizmetId, tarih)
+        +AsiTakvimi(user, hayvanAdi)
+        +RandevuOlustur(user, ...)
+        +Randevularim(user)
+    }
+    class IAppointmentService {
+        <<interface>>
+        +GetAvailableSlotsAsync(serviceTypeId, date, veterinarianId?)
+        +CreateAsync(request, ownerId)
+        +UpdateAsync(id, request, actor)
+        +ChangeStatusAsync(id, newStatus, actor, reason?)
+        +SaveExaminationNoteAsync(appointmentId, note, actor)
+        +GetByIdAsync(id, actor)
+        +GetForOwnerAsync(ownerId)
+        +GetForVeterinarianAsync(veterinarianId, status?, from?, to?)
+        +GetAllAsync(filter)
+        +DeleteAsync(id, actor)
+    }
+    class IPetService {
+        <<interface>>
+        +GetByOwnerAsync(ownerId)
+        +GetForOwnerAsync(id, ownerId)
+        +CreateAsync(pet, ownerId)
+        +UpdateAsync(pet, ownerId)
+        +DeleteAsync(id, ownerId)
+        +GetAllAsync(search?)
+        +UpdateByAdminAsync(pet)
+        +DeleteByAdminAsync(id)
+    }
+    class IVaccinationService {
+        <<interface>>
+        +GetSchedulesForOwnerAsync(ownerId)
+        +GetScheduleForPetAsync(petId, ownerId)
+        +CreateAsync(vaccination, ownerId)
+        +GetScheduleForVeterinarianAsync(petId, veterinarianId)
+        +CreateByVeterinarianAsync(vaccination, veterinarianId)
+        +CreateByAdminAsync(vaccination)
+    }
+    class IReportService {
+        <<interface>>
+        +GetServiceRevenueReportAsync(from, to, clinicId?)
+    }
+    class IMcpTokenService {
+        <<interface>>
+        +CreateAsync(userId)
+        +RevokeAsync(userId)
+        +GetCreatedAtAsync(userId)
+        +FindUserIdAsync(token)
+    }
+    class AppointmentActor {
+        <<record>>
+        +string UserId
+        +bool IsAdmin
+        +int? VeterinarianId
+        +Owner(userId)$
+        +Veterinarian(userId, vetId)$
+        +Admin(userId)$
+    }
+    class ServiceResult~T~ {
+        +bool Succeeded
+        +T? Data
+        +string? ErrorMessage
+        +ServiceErrorType ErrorType
+    }
+    class ServiceErrorType {
+        <<enumeration>>
+        None
+        Validation
+        NotFound
+        Conflict
+        Forbidden
+    }
+    class ApplicationDbContext
+    class ReportsApiController
+    class AssistantController
+    class McpTokenAuthenticationHandler
+
+    AppointmentsController --> IAppointmentService
+    VetAppointmentsController --> IAppointmentService
+    AdminAppointmentsController --> IAppointmentService
+    AppointmentsApiController --> IAppointmentService
+    PetsApiController --> IPetService
+    PetsApiController --> IVaccinationService
+    VetClinicTools --> IAppointmentService
+    VetClinicTools --> IPetService
+    VetClinicTools --> IVaccinationService
+    ReportsApiController --> IReportService
+    AssistantController --> IMcpTokenService
+    McpTokenAuthenticationHandler --> IMcpTokenService
+    IAppointmentService ..> AppointmentActor
+    IAppointmentService ..> ServiceResult~T~
+    ServiceResult~T~ --> ServiceErrorType
+    IAppointmentService ..> ApplicationDbContext
+    IPetService ..> ApplicationDbContext
+    IVaccinationService ..> ApplicationDbContext
+    IReportService ..> ApplicationDbContext
+    IMcpTokenService ..> ApplicationDbContext

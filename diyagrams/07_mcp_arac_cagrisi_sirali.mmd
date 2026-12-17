@@ -1,0 +1,34 @@
+sequenceDiagram
+    autonumber
+    actor U as Üye
+    participant AI as MCP istemcisi
+    participant AUTH as McpTokenAuthenticationHandler
+    participant EP as MCP ucu (/mcp)
+    participant T as VetClinicTools
+    participant S as Servisler (Pet, Vaccination, Appointment)
+    participant DB as PostgreSQL
+
+    U->>AI: "Pamuk'un bir sonraki aşısı ne zaman?"
+    AI->>AUTH: POST /mcp tools/call asi_takvimi {hayvanAdi: "Pamuk"}<br/>Authorization: Bearer vk_...
+    AUTH->>DB: SHA-256(anahtar) AspNetUserTokens içinde var mı?
+    alt Anahtar yok, geçersiz veya hesap kilitli
+        AUTH-->>AI: 401 Unauthorized
+    else Geçerli
+        AUTH->>AUTH: Kullanıcı kimliği ve rolleri oluşturulur
+        AUTH->>EP: İstek "McpMember" politikasına gelir
+        alt Rol Üye değil
+            EP-->>AI: 403 Forbidden
+        else Üye
+            EP->>T: AsiTakvimi(user, "Pamuk")
+            T->>S: GetByOwnerAsync(kullanıcıId)
+            S->>DB: SELECT Pets WHERE OwnerId = kullanıcıId
+            DB-->>S: Yalnızca kullanıcının hayvanları
+            T->>T: Ada göre bul (Türkçe büyük/küçük harf duyarsız)
+            T->>S: GetScheduleForPetAsync(petId, kullanıcıId)
+            S->>DB: Aşı kayıtları
+            S-->>T: Geçmiş, yaklaşan, geciken dozlar
+            T-->>EP: VaccinationScheduleDto (JSON)
+            EP-->>AI: Araç sonucu
+            AI-->>U: "Kuduz aşısı 15.01.2027 tarihinde"
+        end
+    end

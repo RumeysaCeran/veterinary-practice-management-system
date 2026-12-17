@@ -1,0 +1,24 @@
+stateDiagram-v2
+    direction LR
+    [*] --> Bekliyor : Üye randevu talebi oluşturur<br/>(site, REST API veya MCP)
+    Bekliyor --> Onaylandi : Hekim / Admin onaylar<br/>[randevu saati gelmemiş]
+    Bekliyor --> Reddedildi : Hekim / Admin reddeder<br/>[gerekçe zorunlu]
+    Bekliyor --> IptalEdildi : Üye / Admin iptal eder
+    Bekliyor --> Bekliyor : Üye düzenler<br/>[çakışma kontrolü tekrar yapılır]
+    Onaylandi --> Tamamlandi : Hekim / Admin tamamlar<br/>[randevu saati gelmiş]
+    Onaylandi --> IptalEdildi : Üye iptal eder [saat gelmemiş]<br/>veya Admin iptal eder
+    Tamamlandi --> Tamamlandi : Hekim muayene notu girer
+    Reddedildi --> [*]
+    IptalEdildi --> [*]
+    Tamamlandi --> [*]
+
+    state "Bekliyor (Pending)" as Bekliyor
+    state "Onaylandı (Approved)" as Onaylandi
+    state "Reddedildi (Rejected)" as Reddedildi
+    state "İptal edildi (Cancelled)" as IptalEdildi
+    state "Tamamlandı (Completed)" as Tamamlandi
+
+    note right of Tamamlandi
+        Yalnızca tamamlanan randevular
+        ciro raporuna girer.
+    end note

@@ -1,0 +1,21 @@
+flowchart TD
+    S([Başla: hizmetId, tarih]) --> A{Tarih geçmişte veya<br/>60 günden ileride mi?}
+    A -- Evet --> E1[/"Hata: tarih aralık dışında"/] --> X([Bitir])
+    A -- Hayır --> B{Hizmet aktif ve<br/>kliniği aktif mi?}
+    B -- Hayır --> E2[/"Hata: hizmet bulunamadı"/] --> X
+    B -- Evet --> C{Klinik o gün<br/>açık mı?}
+    C -- Hayır --> E3[/"Boş liste: klinik kapalı"/] --> X
+    C -- Evet --> D[Hizmeti verebilen aktif hekimleri al]
+    D --> F[Sıradaki hekim]
+    F --> G[Hekimin o günkü müsaitlik aralıklarını<br/>klinik çalışma saatiyle kesiştir]
+    G --> H[Hekimin o günkü Bekliyor / Onaylı / Tamamlanmış<br/>randevularını al]
+    H --> I[Aralık başından itibaren 15 dk adımlarla<br/>aday başlangıç saati üret]
+    I --> J{Başlangıç + hizmet süresi<br/>aralığın içinde mi?}
+    J -- Hayır --> L
+    J -- Evet --> K{Bugünse saat geçmiş mi<br/>veya bir randevuyla çakışıyor mu?}
+    K -- Evet --> L{Başka aday var mı?}
+    K -- Hayır --> K2[Saati listeye ekle] --> L
+    L -- Evet --> I
+    L -- Hayır --> M{Başka hekim var mı?}
+    M -- Evet --> F
+    M -- Hayır --> N[/"Hekim başına boş saatler"/] --> X

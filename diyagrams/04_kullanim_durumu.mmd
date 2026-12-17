@@ -1,0 +1,50 @@
+flowchart LR
+    Z(["👤 Ziyaretçi"])
+    U(["👤 Üye"])
+    V(["👤 Veteriner"])
+    A(["👤 Admin"])
+    AI(["🤖 Yapay zeka asistanı<br/>(MCP istemcisi)"])
+
+    subgraph S["Veteriner Kliniği Randevu ve Hasta Takip Sistemi"]
+        direction TB
+        UC1(["Hekimleri listele ve filtrele"])
+        UC2(["Uygun saatleri görüntüle"])
+        UC3(["Üye ol / Giriş yap"])
+        UC4(["Evcil hayvan ekle, düzenle, sil<br/>(fotoğraf yükleme)"])
+        UC5(["Aşı kaydı ekle,<br/>aşı takvimini görüntüle"])
+        UC6(["Randevu talebi oluştur"])
+        UC7(["Randevuyu düzenle / iptal et"])
+        UC8(["Randevu geçmişi ve<br/>muayene notlarını görüntüle"])
+        UC9(["MCP erişim anahtarı oluştur / iptal et"])
+        UC10(["Randevuyu onayla / gerekçeyle reddet"])
+        UC11(["Randevuyu tamamla,<br/>muayene notu gir"])
+        UC12(["Hastaya aşı kaydı ekle"])
+        UC13(["Klinik, hizmet, uzmanlık yönetimi"])
+        UC14(["Hekim ve müsaitlik yönetimi<br/>(hesap, parola sıfırlama)"])
+        UC15(["Tüm randevu, hayvan,<br/>aşı kayıtlarını yönet"])
+        UC16(["Hizmet ciro raporu"])
+        UC17(["MCP araçları: hizmetler, hayvanlarim,<br/>uygun_saatler, asi_takvimi,<br/>randevu_olustur, randevularim"])
+    end
+
+    Z --- UC1
+    Z --- UC2
+    Z --- UC3
+    U --- UC1
+    U --- UC2
+    U --- UC4
+    U --- UC5
+    U --- UC6
+    U --- UC7
+    U --- UC8
+    U --- UC9
+    V --- UC10
+    V --- UC11
+    V --- UC12
+    A --- UC13
+    A --- UC14
+    A --- UC15
+    A --- UC16
+    A --- UC10
+    AI --- UC17
+    UC17 -. "Üye adına, erişim anahtarıyla" .-> UC6
+    UC17 -.-> UC5

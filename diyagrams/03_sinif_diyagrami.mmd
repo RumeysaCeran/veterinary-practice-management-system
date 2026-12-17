@@ -1,0 +1,137 @@
+classDiagram
+    direction LR
+    class IdentityUser {
+        +string Id
+        +string Email
+        +string UserName
+    }
+    class ApplicationUser {
+        +string FirstName
+        +string LastName
+        +DateTime CreatedAt
+        +ICollection~Pet~ Pets
+    }
+    class Clinic {
+        +int Id
+        +string Name
+        +string Address
+        +string Phone
+        +string? Email
+        +bool IsActive
+    }
+    class ClinicWorkingHour {
+        +int Id
+        +DayOfWeek DayOfWeek
+        +TimeOnly OpenTime
+        +TimeOnly CloseTime
+        +bool IsClosed
+    }
+    class ServiceType {
+        +int Id
+        +string Name
+        +int DurationMinutes
+        +decimal Price
+        +bool IsActive
+    }
+    class Specialty {
+        +int Id
+        +string Name
+        +string? Description
+    }
+    class Veterinarian {
+        +int Id
+        +string FirstName
+        +string LastName
+        +string? Title
+        +bool IsActive
+        +string? UserId
+        +string FullName
+    }
+    class VeterinarianAvailability {
+        +int Id
+        +DayOfWeek DayOfWeek
+        +TimeOnly StartTime
+        +TimeOnly EndTime
+    }
+    class Pet {
+        +int Id
+        +string Name
+        +Species Species
+        +string? Breed
+        +PetGender Gender
+        +DateOnly BirthDate
+        +decimal Weight
+        +string? PhotoPath
+        +string OwnerId
+    }
+    class Vaccination {
+        +int Id
+        +string VaccineName
+        +DateOnly AdministeredDate
+        +DateOnly? NextDueDate
+        +int? VeterinarianId
+    }
+    class Appointment {
+        +int Id
+        +DateTime StartTime
+        +DateTime EndTime
+        +int DurationMinutes
+        +decimal Price
+        +AppointmentStatus Status
+        +string? OwnerNote
+        +string? RejectionReason
+        +DateTime CreatedAt
+        +DateTime? StatusChangedAt
+    }
+    class ExaminationNote {
+        +int Id
+        +string Findings
+        +string? Diagnosis
+        +string? Treatment
+        +string? Recommendations
+        +decimal? MeasuredWeight
+    }
+    class AppointmentStatus {
+        <<enumeration>>
+        Pending
+        Approved
+        Rejected
+        Completed
+        Cancelled
+    }
+    class Species {
+        <<enumeration>>
+        Cat
+        Dog
+        Bird
+        Rabbit
+        Rodent
+        Reptile
+        Fish
+        Other
+    }
+    class PetGender {
+        <<enumeration>>
+        Unknown
+        Male
+        Female
+    }
+
+    IdentityUser <|-- ApplicationUser
+    Clinic "1" *-- "0..7" ClinicWorkingHour
+    Clinic "1" o-- "*" ServiceType
+    Clinic "1" o-- "*" Veterinarian
+    Veterinarian "*" -- "*" Specialty
+    Veterinarian "*" -- "*" ServiceType : verebildiği hizmetler
+    Veterinarian "1" *-- "*" VeterinarianAvailability
+    Veterinarian "0..1" -- "0..1" ApplicationUser : giriş hesabı
+    ApplicationUser "1" -- "*" Pet : sahibi
+    Pet "1" *-- "*" Vaccination
+    Vaccination "*" --> "0..1" Veterinarian : uygulayan
+    Pet "1" -- "*" Appointment
+    Veterinarian "1" -- "*" Appointment
+    ServiceType "1" -- "*" Appointment
+    Appointment "1" *-- "0..1" ExaminationNote
+    Appointment ..> AppointmentStatus
+    Pet ..> Species
+    Pet ..> PetGender

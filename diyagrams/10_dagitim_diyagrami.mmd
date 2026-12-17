@@ -1,0 +1,20 @@
+flowchart LR
+    subgraph PC["Kullanıcı bilgisayarı"]
+        BR["Web tarayıcısı"]
+        MC["MCP istemcisi"]
+    end
+    subgraph SRV["Uygulama sunucusu"]
+        subgraph K["Kestrel (ASP.NET Core, .NET 10)"]
+            APP["veterinary-practice-management-system.dll"]
+        end
+        WR[["wwwroot<br/>css, js, lib, uploads/pets"]]
+        SEC[["User Secrets / ortam değişkeni<br/>ConnectionStrings:DefaultConnection"]]
+    end
+    subgraph DBS["Veritabanı sunucusu"]
+        PG[("PostgreSQL<br/>veterinary_practice_management_system")]
+    end
+    BR -- "HTTPS :7258 (HTML, JSON)" --> APP
+    MC -- "HTTPS :7258/mcp (Bearer)" --> APP
+    APP --- WR
+    APP -. okur .-> SEC
+    APP -- "TCP :5432 (Npgsql, EF Core)" --> PG

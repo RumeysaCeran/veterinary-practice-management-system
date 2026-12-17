@@ -1,0 +1,41 @@
+sequenceDiagram
+    autonumber
+    actor U as Üye
+    participant B as Tarayıcı (jQuery)
+    participant C as AppointmentsController
+    participant S as AppointmentService
+    participant DB as PostgreSQL
+
+    U->>B: Hayvan, hizmet ve tarih seçer
+    B->>C: GET /Appointments/AvailableSlots?serviceTypeId&date
+    C->>S: GetAvailableSlotsAsync(hizmet, tarih)
+    S->>DB: Klinik saatleri, hekim müsaitlikleri, o günkü randevular
+    DB-->>S: Kayıtlar
+    S-->>C: Hekim başına boş başlangıç saatleri (15 dk aralık)
+    C-->>B: JSON
+    B-->>U: Hekim ve saat seçenekleri
+    U->>B: Saat seçip "Randevu Al"
+    B->>B: İstemci tarafı doğrulama (jQuery Validation)
+    B->>C: POST /Appointments/Create (anti-forgery token)
+    C->>C: [Authorize(Roles = Üye)], ModelState kontrolü
+    C->>S: CreateAsync(istek, kullanıcıId)
+    S->>DB: Hayvan sorgusu (Id ve OwnerId == kullanıcıId)
+    alt Hayvan kullanıcıya ait değil
+        S-->>C: NotFound
+        C-->>B: 404
+    else Hayvan kullanıcının
+        S->>DB: BEGIN (Serializable)
+        S->>S: ValidateSlotAsync: hizmet, hekim, 15 dk, geçmiş / 60 gün,<br/>klinik saati, hekim müsaitliği
+        S->>DB: Hekim ve hayvan için çakışan randevu var mı?<br/>(mevcut.Başlangıç < yeni.Bitiş ve yeni.Başlangıç < mevcut.Bitiş)
+        alt Kural ihlali veya çakışma
+            S->>DB: ROLLBACK
+            S-->>C: Hata (Türkçe gerekçe)
+            C-->>B: Form, hata mesajıyla tekrar gösterilir
+        else Uygun
+            S->>DB: INSERT Appointment (Bekliyor, süre ve ücret o anki değerler)
+            S->>DB: COMMIT
+            Note over S,DB: Eşzamanlı aynı saat talebinde PostgreSQL 40001 hatası<br/>yakalanır, kullanıcıya "saat dolu" denir
+            S-->>C: Ok(randevu)
+            C-->>B: Detay sayfasına yönlendirme + başarı mesajı
+        end
+    end

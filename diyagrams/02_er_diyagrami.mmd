@@ -1,0 +1,150 @@
+erDiagram
+    AspNetUsers ||--o{ AspNetUserRoles : ""
+    AspNetRoles ||--o{ AspNetUserRoles : ""
+    AspNetUsers ||--o{ AspNetUserTokens : "MCP erişim anahtarı"
+    AspNetUsers ||--o{ Pets : "sahibi"
+    AspNetUsers |o--o| Veterinarians : "hesabı"
+    Clinics ||--o{ ClinicWorkingHours : "çalışma saatleri"
+    Clinics ||--o{ ServiceTypes : "sunar"
+    Clinics ||--o{ Veterinarians : "çalışır"
+    Veterinarians ||--o{ VeterinarianSpecialties : ""
+    Specialties ||--o{ VeterinarianSpecialties : ""
+    Veterinarians ||--o{ VeterinarianServiceTypes : ""
+    ServiceTypes ||--o{ VeterinarianServiceTypes : ""
+    Veterinarians ||--o{ VeterinarianAvailabilities : "müsaitlik"
+    Pets ||--o{ Vaccinations : "aşıları"
+    Veterinarians |o--o{ Vaccinations : "uygulayan"
+    Pets ||--o{ Appointments : ""
+    Veterinarians ||--o{ Appointments : ""
+    ServiceTypes ||--o{ Appointments : ""
+    Appointments ||--o| ExaminationNotes : "muayene notu"
+
+    AspNetUsers {
+        string Id PK
+        string Email UK
+        string UserName
+        string PasswordHash
+        string FirstName
+        string LastName
+        datetime CreatedAt
+        datetime LockoutEnd
+    }
+    AspNetRoles {
+        string Id PK
+        string Name UK "Admin, Veteriner, Üye"
+    }
+    AspNetUserRoles {
+        string UserId PK,FK
+        string RoleId PK,FK
+    }
+    AspNetUserTokens {
+        string UserId PK,FK
+        string LoginProvider PK "MCP"
+        string Name PK
+        string Value "SHA-256 özeti"
+    }
+    Clinics {
+        int Id PK
+        string Name
+        string Address
+        string Phone
+        string Email
+        string Description
+        bool IsActive
+    }
+    ClinicWorkingHours {
+        int Id PK
+        int ClinicId FK
+        int DayOfWeek "ClinicId ile birlikte UK"
+        time OpenTime
+        time CloseTime
+        bool IsClosed
+    }
+    ServiceTypes {
+        int Id PK
+        int ClinicId FK
+        string Name
+        string Description
+        int DurationMinutes
+        decimal Price
+        bool IsActive
+    }
+    Specialties {
+        int Id PK
+        string Name UK
+        string Description
+    }
+    Veterinarians {
+        int Id PK
+        int ClinicId FK
+        string UserId FK,UK
+        string FirstName
+        string LastName
+        string Title
+        string Phone
+        string Biography
+        bool IsActive
+    }
+    VeterinarianSpecialties {
+        int VeterinariansId PK,FK
+        int SpecialtiesId PK,FK
+    }
+    VeterinarianServiceTypes {
+        int VeterinariansId PK,FK
+        int ServiceTypesId PK,FK
+    }
+    VeterinarianAvailabilities {
+        int Id PK
+        int VeterinarianId FK
+        int DayOfWeek
+        time StartTime
+        time EndTime
+    }
+    Pets {
+        int Id PK
+        string OwnerId FK
+        string Name
+        int Species
+        string Breed
+        int Gender
+        date BirthDate
+        decimal Weight
+        string PhotoPath
+        string Notes
+        datetime CreatedAt
+    }
+    Vaccinations {
+        int Id PK
+        int PetId FK
+        int VeterinarianId FK "boş olabilir"
+        string VaccineName
+        date AdministeredDate
+        date NextDueDate
+        string Notes
+    }
+    Appointments {
+        int Id PK
+        int PetId FK
+        int VeterinarianId FK
+        int ServiceTypeId FK
+        datetime StartTime
+        datetime EndTime
+        int DurationMinutes "alındığı andaki süre"
+        decimal Price "alındığı andaki ücret"
+        int Status
+        string OwnerNote
+        string RejectionReason
+        datetime CreatedAt
+        datetime StatusChangedAt
+    }
+    ExaminationNotes {
+        int Id PK
+        int AppointmentId FK,UK
+        string Findings
+        string Diagnosis
+        string Treatment
+        string Recommendations
+        decimal MeasuredWeight
+        datetime CreatedAt
+        datetime UpdatedAt
+    }

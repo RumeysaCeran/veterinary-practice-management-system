@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Öğrenci numarası** | ................ |
-| **Adı soyadı** | ................ |
-| **Ders grubu** | ................ |
+| **Öğrenci numarası** | B241210370 |
+| **Adı soyadı** | Rumeysa Ceran |
+| **Ders grubu** | 2-A |
 | **GitHub bağlantısı** | https://github.com/RumeysaCeran/veterinary-practice-management-system |
 
 ---
